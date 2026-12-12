@@ -4,11 +4,10 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Exchange Dashboard</title>
+    <title>Weather Monitoring Dashboard</title>
 
     <link rel="stylesheet"
           href="css/style.css">
@@ -19,9 +18,21 @@
 
     <div class="container">
 
-        <header>
+        <!-- Header -->
 
-            <h1>Exchange Dashboard</h1>
+        <header class="header">
+
+            <div>
+
+                <h1>🌤 Weather Monitoring Dashboard</h1>
+
+                <p class="subtitle">
+
+                    Real-Time Weather Information
+
+                </p>
+
+            </div>
 
             <button id="refreshButton">
 
@@ -31,142 +42,329 @@
 
         </header>
 
-        <section class="card">
 
-            <h2>Current Exchange Rate</h2>
 
-            <div id="currentRate">
+        <!-- Top Cards -->
 
-                --
+        <section class="topGrid">
+
+            <!-- Current Weather -->
+
+            <div class="card">
+
+                <h2>Current Weather</h2>
+
+                <div class="temperature">
+
+                    <span id="temperature">
+
+                        --
+
+                    </span>
+
+                    <span>
+
+                        °C
+
+                    </span>
+
+                </div>
+
+                <p>
+
+                    Weather :
+
+                    <span id="weatherDescription">
+
+                        --
+
+                    </span>
+
+                </p>
+
+                <p>
+
+                    Feels Like :
+
+                    <span id="apparentTemperature">
+
+                        --
+
+                    </span>
+
+                    °C
+
+                </p>
+
+                <p>
+
+                    Wind Speed :
+
+                    <span id="windSpeed">
+
+                        --
+
+                    </span>
+
+                    km/h
+
+                </p>
+
+                <div id="dailyChange">
+
+                    --
+
+                </div>
 
             </div>
 
-            <div id="changeValue">
 
-                --
+
+            <!-- Status -->
+
+            <div class="card">
+
+                <h2>Current Status</h2>
+
+                <div id="statusBadge">
+
+                    🟢 Fresh
+
+                </div>
+
+                <p>
+
+                    Error Code :
+
+                    <span id="errorCode">
+
+                        none
+
+                    </span>
+
+                </p>
+
+                <p>
+
+                    Message :
+
+                    <span id="statusMessage">
+
+                        Ready
+
+                    </span>
+
+                </p>
 
             </div>
 
         </section>
 
-        <section class="card">
 
-            <h2>Status</h2>
 
-            <div id="statusBadge">
-
-                Fresh
-
-            </div>
-
-            <div id="errorMessage">
-
-                No Error
-
-            </div>
-
-        </section>
+        <!-- Source Information -->
 
         <section class="card">
 
             <h2>Source Information</h2>
 
-            <p>
+            <div class="infoGrid">
 
-                Source :
+                <div>
 
-                <span id="sourceName">
+                    <strong>Source</strong>
 
-                    ExchangeRate API
+                    <p id="sourceName">
 
-                </span>
+                        Open-Meteo
 
-            </p>
+                    </p>
 
-            <p>
+                </div>
 
-                Source Time :
+                <div>
 
-                <span id="sourceTime">
+                    <strong>Source Time</strong>
 
-                    -
+                    <p id="sourceTime">
 
-                </span>
+                        --
 
-            </p>
+                    </p>
 
-            <p>
+                </div>
 
-                Fetch Time :
+                <div>
 
-                <span id="fetchTime">
+                    <strong>Fetch Time</strong>
 
-                    -
+                    <p id="fetchTime">
 
-                </span>
+                        --
 
-            </p>
+                    </p>
 
-            <p>
+                </div>
 
-                Time Zone :
+                <div>
 
-                <span>
+                    <strong>Time Zone</strong>
 
-                    Asia/Seoul
+                    <p id="timeZone">
 
-                </span>
+                        Asia/Seoul
 
-            </p>
+                    </p>
 
-        </section>
-
-        <section class="card">
-
-            <h2>Last Successful Data</h2>
-
-            <div id="lastRate">
-
-                -
-
-            </div>
-
-            <div id="lastDate">
-
-                -
+                </div>
 
             </div>
 
         </section>
 
-        <section class="card">
 
-            <h2>History</h2>
 
-            <ul id="historyList">
+        <!-- Last Success + History -->
 
-            </ul>
+        <section class="bottomGrid">
+
+            <!-- Last Success -->
+
+            <div class="card">
+
+                <h2>Last Successful Data</h2>
+
+                <p>
+
+                    Temperature :
+
+                    <span id="lastTemperature">
+
+                        --
+
+                    </span>
+
+                </p>
+
+                <p>
+
+                    Date :
+
+                    <span id="lastDate">
+
+                        --
+
+                    </span>
+
+                </p>
+
+                <p>
+
+                    Status :
+
+                    <span id="lastStatus">
+
+                        Fresh
+
+                    </span>
+
+                </p>
+
+            </div>
+
+
+
+            <!-- History -->
+
+            <div class="card">
+
+                <h2>Daily History</h2>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Date</th>
+
+                            <th>Temperature</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="historyTable">
+
+                        <tr>
+
+                            <td colspan="2">
+
+                                No history
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </section>
 
+
+
+        <!-- Fixture -->
+
         <section class="card">
 
-            <h2>Fixture Test</h2>
+            <h2>Failure Fixture Test</h2>
 
-            <div class="fixtureButtons">
+            <div class="fixtureGrid">
 
-                <button id="normalButton">Normal</button>
+                <button id="normalButton">
 
-                <button id="timeoutButton">Timeout</button>
+                    Normal
 
-                <button id="unauthorizedButton">401</button>
+                </button>
 
-                <button id="rateLimitButton">429</button>
+                <button id="timeoutButton">
 
-                <button id="offlineButton">Offline</button>
+                    Timeout
 
-                <button id="schemaButton">Schema</button>
-                <button id="recoverButton">Recover</button>
+                </button>
+
+                <button id="unauthorizedButton">
+
+                    401 / 403
+
+                </button>
+
+                <button id="rateLimitButton">
+
+                    Rate Limit
+
+                </button>
+
+                <button id="offlineButton">
+
+                    Offline
+
+                </button>
+
+                <button id="schemaButton">
+
+                    Schema Error
+
+                </button>
+
+                <button id="recoverButton">
+
+                    Recover
+
+                </button>
 
             </div>
 
@@ -174,7 +372,8 @@
 
     </div>
 
-<script type="module" src="js/app.js"></script>
+    <script type="module"
+            src="js/app.js"></script>
 
 </body>
 

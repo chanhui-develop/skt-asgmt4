@@ -1,85 +1,505 @@
+/* ===========================
+   Reset
+=========================== */
+
 * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    margin:0;
+body {
+    background: #eef2f7;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
 
-    padding:0;
+button {
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
 
-    box-sizing:border-box;
+button:hover {
+    opacity: 0.9;
+}
+
+/* ===========================
+   Container
+=========================== */
+
+.container {
+    width: min(1200px, 92%);
+    margin: 40px auto;
+}
+
+/* ===========================
+   Header
+=========================== */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 2rem;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+#refreshButton {
+    background: #2563eb;
+    color: white;
+
+    padding: 12px 24px;
+
+    border-radius: 10px;
+
+    font-size: 15px;
+
+    font-weight: bold;
+}
+
+#refreshButton:hover {
+    background: #1d4ed8;
+}
+
+/* ===========================
+   Card
+=========================== */
+
+.card {
+    background: white;
+
+    border-radius: 14px;
+
+    padding: 22px;
+
+    margin-bottom: 24px;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+}
+
+.card h2 {
+    margin-bottom: 18px;
+
+    font-size: 1.2rem;
+
+    color: #1f2937;
+}
+
+/* ===========================
+   Top Grid
+=========================== */
+
+.topGrid {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 24px;
+
+    margin-bottom: 24px;
 
 }
 
-body{
+/* ===========================
+   Bottom Grid
+=========================== */
 
-    background:#f3f4f6;
+.bottomGrid {
 
-    font-family:Arial,sans-serif;
+    display: grid;
 
-}
+    grid-template-columns: 1fr 1fr;
 
-.container{
-
-    width:900px;
-
-    margin:40px auto;
+    gap: 24px;
 
 }
 
-header{
+/* ===========================
+   Temperature
+=========================== */
 
-    display:flex;
+.temperature {
 
-    justify-content:space-between;
+    font-size: 3rem;
 
-    align-items:center;
+    font-weight: bold;
 
-    margin-bottom:20px;
+    color: #2563eb;
 
-}
-
-.card{
-
-    background:white;
-
-    border-radius:12px;
-
-    padding:20px;
-
-    margin-bottom:20px;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.1);
+    margin-bottom: 15px;
 
 }
 
-#currentRate{
+.temperature span:last-child {
 
-    font-size:42px;
+    font-size: 1.4rem;
 
-    font-weight:bold;
-
-}
-
-#changeValue{
-
-    color:green;
-
-    margin-top:10px;
+    color: #666;
 
 }
 
-.fixtureButtons{
+#dailyChange {
 
-    display:grid;
+    margin-top: 18px;
 
-    grid-template-columns:repeat(4,1fr);
+    font-size: 1.1rem;
 
-    gap:10px;
+    font-weight: bold;
+
+    color: #16a34a;
 
 }
 
-button{
+/* ===========================
+   Status
+=========================== */
 
-    padding:12px;
+#statusBadge {
 
-    cursor:pointer;
+    display: inline-block;
+
+    background: #dcfce7;
+
+    color: #166534;
+
+    padding: 10px 18px;
+
+    border-radius: 999px;
+
+    font-weight: bold;
+
+    margin-bottom: 18px;
+
+}
+
+#errorCode {
+
+    color: #dc2626;
+
+    font-weight: bold;
+
+}
+
+#statusMessage {
+
+    color: #666;
+
+}
+
+/* ===========================
+   Source Information
+=========================== */
+
+.infoGrid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 20px;
+
+}
+
+.infoGrid strong {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #374151;
+
+}
+
+.infoGrid p {
+
+    color: #555;
+
+}
+
+/* ===========================
+   Last Success
+=========================== */
+
+#lastTemperature {
+
+    font-size: 1.7rem;
+
+    font-weight: bold;
+
+    color: #2563eb;
+
+}
+
+#lastDate {
+
+    color: #666;
+
+}
+
+#lastStatus {
+
+    font-weight: bold;
+
+    color: #16a34a;
+
+}
+/* ===========================
+   Daily History Table
+=========================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+thead {
+    background: #f3f4f6;
+}
+
+th,
+td {
+    padding: 14px 12px;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    font-size: 0.95rem;
+    color: #374151;
+}
+
+td {
+    color: #4b5563;
+}
+
+tbody tr:hover {
+    background: #f9fafb;
+}
+
+/* ===========================
+   Fixture Buttons
+=========================== */
+
+.fixtureGrid {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+
+    gap: 14px;
+
+    margin-top: 12px;
+
+}
+
+.fixtureGrid button {
+
+    padding: 14px;
+
+    border-radius: 10px;
+
+    font-size: 0.95rem;
+
+    font-weight: 600;
+
+    background: #2563eb;
+
+    color: white;
+
+}
+
+.fixtureGrid button:hover {
+
+    background: #1d4ed8;
+
+}
+
+.fixtureGrid button:active {
+
+    transform: scale(.98);
+
+}
+
+/* ===========================
+   Card Paragraph
+=========================== */
+
+.card p {
+
+    margin-bottom: 10px;
+
+}
+
+.card span {
+
+    font-weight: 600;
+
+}
+
+/* ===========================
+   Utility
+=========================== */
+
+.hidden {
+
+    display: none;
+
+}
+
+.textCenter {
+
+    text-align: center;
+
+}
+
+.success {
+
+    color: #16a34a;
+
+}
+
+.warning {
+
+    color: #d97706;
+
+}
+
+.error {
+
+    color: #dc2626;
+
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media (max-width: 900px) {
+
+    .topGrid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .bottomGrid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .infoGrid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 18px;
+
+    }
+
+    #refreshButton {
+
+        width: 100%;
+
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .container {
+
+        width: 95%;
+
+        margin: 20px auto;
+
+    }
+
+    .card {
+
+        padding: 18px;
+
+    }
+
+    .temperature {
+
+        font-size: 2.3rem;
+
+    }
+
+    .header h1 {
+
+        font-size: 1.6rem;
+
+    }
+
+    .subtitle {
+
+        font-size: 0.9rem;
+
+    }
+
+    table {
+
+        font-size: 0.9rem;
+
+    }
+
+    .fixtureGrid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* ===========================
+   Simple Fade Animation
+=========================== */
+
+.card {
+
+    animation: fadeIn .4s ease;
+
+}
+
+@keyframes fadeIn {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(10px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
 
 }
