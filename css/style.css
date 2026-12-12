@@ -1,505 +1,854 @@
+/* =====================================================
+   SKT ALEPH Assignment 4
+   External Data Monitoring Dashboard
+===================================================== */
+
+
 /* ===========================
    Reset
 =========================== */
 
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+
+    margin:0;
+
+    padding:0;
+
+    box-sizing:border-box;
+
 }
+
+
 
 body {
-    background: #eef2f7;
-    font-family: "Segoe UI", Arial, sans-serif;
-    color: #333;
-    line-height: 1.6;
+
+    background:#eef2f7;
+
+    font-family:
+
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color:#333;
+
+    line-height:1.6;
+
 }
+
+
+
 
 button {
-    border: none;
-    cursor: pointer;
-    transition: 0.2s;
+
+    border:none;
+
+    cursor:pointer;
+
+    transition:.2s;
+
 }
 
+
+
 button:hover {
-    opacity: 0.9;
+
+    opacity:.9;
+
 }
+
+
+
+
 
 /* ===========================
    Container
 =========================== */
 
+
 .container {
-    width: min(1200px, 92%);
-    margin: 40px auto;
+
+    width:min(1200px,92%);
+
+    margin:40px auto;
+
 }
+
+
+
+
 
 /* ===========================
    Header
 =========================== */
 
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 
-    margin-bottom: 30px;
+.header {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:30px;
+
 }
+
+
 
 .header h1 {
-    font-size: 2rem;
-    margin-bottom: 6px;
+
+    font-size:2rem;
+
+    margin-bottom:6px;
+
 }
+
+
 
 .subtitle {
-    color: #666;
-    font-size: 0.95rem;
+
+    color:#666;
+
 }
+
+
+
+
+
+.headerButtons {
+
+    display:flex;
+
+    gap:12px;
+
+}
+
+
+
+
+
+#refreshButton,
+#retryButton {
+
+
+    padding:12px 24px;
+
+    border-radius:10px;
+
+    font-weight:bold;
+
+    color:white;
+
+}
+
+
 
 #refreshButton {
-    background: #2563eb;
-    color: white;
 
-    padding: 12px 24px;
+    background:#2563eb;
 
-    border-radius: 10px;
-
-    font-size: 15px;
-
-    font-weight: bold;
 }
+
+
+
+#retryButton {
+
+    background:#16a34a;
+
+}
+
+
+
+
 
 #refreshButton:hover {
-    background: #1d4ed8;
+
+    background:#1d4ed8;
+
 }
+
+
+
+#retryButton:hover {
+
+    background:#15803d;
+
+}
+
+
+
+
+
+
 
 /* ===========================
    Card
 =========================== */
 
+
 .card {
-    background: white;
 
-    border-radius: 14px;
 
-    padding: 22px;
+    background:white;
 
-    margin-bottom: 24px;
+    border-radius:14px;
 
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+    padding:22px;
+
+    margin-bottom:24px;
+
+    box-shadow:
+
+        0 4px 16px rgba(0,0,0,.08);
+
+
+    animation:
+
+        fadeIn .4s ease;
+
+
 }
+
+
 
 .card h2 {
-    margin-bottom: 18px;
 
-    font-size: 1.2rem;
 
-    color: #1f2937;
+    margin-bottom:18px;
+
+    font-size:1.2rem;
+
+    color:#1f2937;
+
+
 }
 
+
+
+
+
+
+
 /* ===========================
-   Top Grid
+   Grid
 =========================== */
+
 
 .topGrid {
 
-    display: grid;
 
-    grid-template-columns: 1fr 1fr;
+    display:grid;
 
-    gap: 24px;
+    grid-template-columns:
 
-    margin-bottom: 24px;
+        1fr 1fr;
+
+
+    gap:24px;
+
 
 }
 
-/* ===========================
-   Bottom Grid
-=========================== */
+
 
 .bottomGrid {
 
-    display: grid;
 
-    grid-template-columns: 1fr 1fr;
+    display:grid;
 
-    gap: 24px;
+    grid-template-columns:
+
+        1fr 1fr;
+
+
+    gap:24px;
+
 
 }
+
+
+
+
+
+
 
 /* ===========================
    Temperature
 =========================== */
 
+
 .temperature {
 
-    font-size: 3rem;
 
-    font-weight: bold;
+    font-size:3rem;
 
-    color: #2563eb;
+    font-weight:bold;
 
-    margin-bottom: 15px;
+    color:#2563eb;
+
+    margin-bottom:15px;
+
 
 }
+
+
 
 .temperature span:last-child {
 
-    font-size: 1.4rem;
 
-    color: #666;
+    font-size:1.4rem;
+
+    color:#666;
+
 
 }
+
+
+
+
 
 #dailyChange {
 
-    margin-top: 18px;
 
-    font-size: 1.1rem;
+    margin-top:18px;
 
-    font-weight: bold;
+    font-size:1.1rem;
 
-    color: #16a34a;
+    font-weight:bold;
+
 
 }
+
+
+
+
+
+
 
 /* ===========================
    Status
 =========================== */
 
+
 #statusBadge {
 
-    display: inline-block;
 
-    background: #dcfce7;
+    display:inline-block;
 
-    color: #166534;
+    padding:10px 18px;
 
-    padding: 10px 18px;
+    border-radius:999px;
 
-    border-radius: 999px;
+    font-weight:bold;
 
-    font-weight: bold;
-
-    margin-bottom: 18px;
+    margin-bottom:18px;
 
 }
+
+
+
+
+
+.success {
+
+
+    background:#dcfce7;
+
+    color:#166534;
+
+
+}
+
+
+
+
+
+.warning {
+
+
+    background:#fef3c7;
+
+    color:#92400e;
+
+
+}
+
+
+
+
+
+.error {
+
+
+    background:#fee2e2;
+
+    color:#991b1b;
+
+
+}
+
+
+
+
 
 #errorCode {
 
-    color: #dc2626;
 
-    font-weight: bold;
+    color:#dc2626;
+
+    font-weight:bold;
+
 
 }
+
+
 
 #statusMessage {
 
-    color: #666;
+
+    color:#666;
+
 
 }
 
+
+
+
+
+
+
 /* ===========================
-   Source Information
+   Source
 =========================== */
+
 
 .infoGrid {
 
-    display: grid;
 
-    grid-template-columns: repeat(2, 1fr);
+    display:grid;
 
-    gap: 20px;
+    grid-template-columns:
+
+        repeat(2,1fr);
+
+
+    gap:20px;
+
 
 }
+
+
 
 .infoGrid strong {
 
-    display: block;
 
-    margin-bottom: 6px;
+    display:block;
 
-    color: #374151;
+    margin-bottom:6px;
+
+    color:#374151;
+
 
 }
+
+
 
 .infoGrid p {
 
-    color: #555;
+
+    color:#555;
+
 
 }
+
+
+
+
+
+
 
 /* ===========================
    Last Success
 =========================== */
 
+
 #lastTemperature {
 
-    font-size: 1.7rem;
 
-    font-weight: bold;
+    font-size:1.7rem;
 
-    color: #2563eb;
+    font-weight:bold;
+
+    color:#2563eb;
+
 
 }
+
+
 
 #lastDate {
 
-    color: #666;
+
+    color:#666;
+
 
 }
+
+
 
 #lastStatus {
 
-    font-weight: bold;
 
-    color: #16a34a;
+    font-weight:bold;
+
+    color:#16a34a;
+
 
 }
+
+
+
+
+
+
+
 /* ===========================
-   Daily History Table
+   Table
 =========================== */
 
+
 table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
+
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin-top:10px;
+
+
 }
 
+
+
 thead {
-    background: #f3f4f6;
+
+
+    background:#f3f4f6;
+
+
 }
+
+
 
 th,
 td {
-    padding: 14px 12px;
-    text-align: center;
-    border-bottom: 1px solid #e5e7eb;
+
+
+    padding:14px 12px;
+
+    text-align:center;
+
+    border-bottom:1px solid #e5e7eb;
+
+
 }
+
+
 
 th {
-    font-size: 0.95rem;
-    color: #374151;
+
+
+    color:#374151;
+
+
 }
+
+
 
 td {
-    color: #4b5563;
+
+
+    color:#4b5563;
+
+
 }
+
+
 
 tbody tr:hover {
-    background: #f9fafb;
+
+
+    background:#f9fafb;
+
+
 }
 
+
+
+
+
+
+
 /* ===========================
-   Fixture Buttons
+   Fixture
 =========================== */
+
+
+.fixtureDescription {
+
+
+    color:#666;
+
+    margin-bottom:14px;
+
+
+}
+
+
 
 .fixtureGrid {
 
-    display: grid;
 
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    display:grid;
 
-    gap: 14px;
+    grid-template-columns:
 
-    margin-top: 12px;
+        repeat(auto-fit,minmax(140px,1fr));
+
+
+    gap:14px;
+
 
 }
+
+
 
 .fixtureGrid button {
 
-    padding: 14px;
 
-    border-radius: 10px;
+    padding:14px;
 
-    font-size: 0.95rem;
+    border-radius:10px;
 
-    font-weight: 600;
+    font-weight:600;
 
-    background: #2563eb;
+    background:#2563eb;
 
-    color: white;
+    color:white;
+
 
 }
+
+
 
 .fixtureGrid button:hover {
 
-    background: #1d4ed8;
+
+    background:#1d4ed8;
+
 
 }
+
+
 
 .fixtureGrid button:active {
 
-    transform: scale(.98);
+
+    transform:scale(.98);
+
 
 }
 
+
+
+
+
+
+
 /* ===========================
-   Card Paragraph
+   Text
 =========================== */
+
 
 .card p {
 
-    margin-bottom: 10px;
+
+    margin-bottom:10px;
+
 
 }
+
+
 
 .card span {
 
-    font-weight: 600;
+
+    font-weight:600;
+
 
 }
 
-/* ===========================
-   Utility
-=========================== */
 
-.hidden {
 
-    display: none;
 
-}
 
-.textCenter {
 
-    text-align: center;
-
-}
-
-.success {
-
-    color: #16a34a;
-
-}
-
-.warning {
-
-    color: #d97706;
-
-}
-
-.error {
-
-    color: #dc2626;
-
-}
 
 /* ===========================
    Responsive
 =========================== */
 
-@media (max-width: 900px) {
 
-    .topGrid {
+@media(max-width:900px){
 
-        grid-template-columns: 1fr;
 
-    }
-
+    .topGrid,
     .bottomGrid {
 
-        grid-template-columns: 1fr;
+
+        grid-template-columns:1fr;
+
 
     }
+
+
 
     .infoGrid {
 
-        grid-template-columns: 1fr;
+
+        grid-template-columns:1fr;
+
 
     }
+
+
 
     .header {
 
-        flex-direction: column;
 
-        align-items: flex-start;
+        flex-direction:column;
 
-        gap: 18px;
+        align-items:flex-start;
+
+        gap:18px;
+
+
+    }
+
+
+
+    .headerButtons {
+
+
+        width:100%;
+
 
     }
 
-    #refreshButton {
 
-        width: 100%;
+
+    #refreshButton,
+    #retryButton {
+
+
+        flex:1;
+
 
     }
+
+
 
 }
 
-@media (max-width: 600px) {
+
+
+
+
+@media(max-width:600px){
+
 
     .container {
 
-        width: 95%;
 
-        margin: 20px auto;
+        width:95%;
+
+        margin:20px auto;
+
 
     }
+
+
 
     .card {
 
-        padding: 18px;
+
+        padding:18px;
+
 
     }
+
+
 
     .temperature {
 
-        font-size: 2.3rem;
+
+        font-size:2.3rem;
+
 
     }
 
-    .header h1 {
 
-        font-size: 1.6rem;
-
-    }
-
-    .subtitle {
-
-        font-size: 0.9rem;
-
-    }
-
-    table {
-
-        font-size: 0.9rem;
-
-    }
 
     .fixtureGrid {
 
-        grid-template-columns: 1fr;
+
+        grid-template-columns:1fr;
+
 
     }
 
+
 }
+
+
+
+
+
+
 
 /* ===========================
-   Simple Fade Animation
+   Animation
 =========================== */
 
-.card {
-
-    animation: fadeIn .4s ease;
-
-}
 
 @keyframes fadeIn {
 
+
     from {
 
-        opacity: 0;
 
-        transform: translateY(10px);
+        opacity:0;
+
+        transform:translateY(10px);
+
 
     }
+
+
 
     to {
 
-        opacity: 1;
 
-        transform: translateY(0);
+        opacity:1;
+
+        transform:translateY(0);
+
 
     }
+
 
 }

@@ -1,204 +1,492 @@
-// ==============================
+// =======================================================
 // dashboard.js
-// Dashboard UI Renderer
-// ==============================
+// SKT ALEPH Assignment 4
+// Dashboard Renderer
+// =======================================================
+
 
 import {
+
     STATUS,
-    ERROR_CODE,
-    WEATHER_ICON
+    ERROR,
+    WEATHER
+
 } from "./constants.js";
 
-function setText(id, value) {
 
-    const element = document.getElementById(id);
 
-    if (!element) return;
 
-    element.textContent = value;
 
-}
+// =======================================================
+// DOM Helper
+// =======================================================
 
-function getWeatherIcon(code) {
 
-    return WEATHER_ICON[code] || "🌍";
+function setText(
+    id,
+    value
+){
 
-}
+    const element =
+        document.getElementById(id);
 
-export function renderWeather(data) {
 
-    setText(
-        "temperature",
-        data.temperature
-    );
+    if(element){
 
-    setText(
-        "weatherDescription",
-        `${getWeatherIcon(data.weatherCode)} ${data.weatherDescription}`
-    );
-
-    setText(
-        "apparentTemperature",
-        data.apparentTemperature
-    );
-
-    setText(
-        "windSpeed",
-        data.windSpeed
-    );
-
-    setText(
-        "sourceName",
-        data.source
-    );
-
-    setText(
-        "sourceTime",
-        data.sourceTime
-    );
-
-    setText(
-        "fetchTime",
-        data.fetchTime
-    );
-
-    setText(
-        "timeZone",
-        data.timezone
-    );
-
-}
-
-export function renderStatus(
-
-    status = STATUS.FRESH,
-    errorCode = ERROR_CODE.NONE,
-    message = "Ready"
-
-) {
-
-    const badge = document.getElementById("statusBadge");
-
-    if (!badge) return;
-
-    badge.textContent = status;
-
-    badge.className = "";
-
-    switch (status) {
-
-        case STATUS.FRESH:
-
-            badge.textContent = "🟢 Fresh";
-            badge.classList.add("success");
-            break;
-
-        case STATUS.STALE:
-
-            badge.textContent = "🟡 Stale";
-            badge.classList.add("warning");
-            break;
-
-        case STATUS.LOADING:
-
-            badge.textContent = "🔵 Loading";
-            break;
-
-        case STATUS.ERROR:
-
-            badge.textContent = "🔴 Error";
-            badge.classList.add("error");
-            break;
+        element.textContent =
+            value ?? "-";
 
     }
 
-    setText(
-        "errorCode",
-        errorCode
-    );
+}
 
-    setText(
-        "statusMessage",
-        message
+
+
+
+
+
+
+// =======================================================
+// Weather Icon
+// =======================================================
+
+
+function getWeatherText(
+    code
+){
+
+    return (
+
+        WEATHER[code]
+        ??
+        "Unknown"
+
     );
 
 }
 
-export function renderLastSuccess(data) {
 
-    setText(
-        "lastTemperature",
-        `${data.temperature} °C`
-    );
 
-    setText(
-        "lastDate",
-        data.fetchTime
-    );
 
-    setText(
-        "lastStatus",
-        STATUS.FRESH
-    );
 
-}
 
-export function renderDailyChange(change) {
+// =======================================================
+// Current Weather
+// =======================================================
 
-    const element =
-        document.getElementById("dailyChange");
 
-    if (!element) return;
+export function renderWeather(
+    data
+){
 
-    if (change === null || change === undefined) {
 
-        element.textContent = "--";
-
-        element.className = "";
+    if(!data){
 
         return;
 
     }
 
-    if (change > 0) {
 
-        element.textContent =
-            `▲ +${change.toFixed(1)} °C`;
 
-        element.className = "success";
+
+
+    setText(
+
+        "temperature",
+
+        data.temperature
+
+    );
+
+
+
+
+
+    setText(
+
+        "weatherDescription",
+
+        getWeatherText(
+            data.weatherCode
+        )
+
+    );
+
+
+
+
+
+    setText(
+
+        "apparentTemperature",
+
+        data.apparentTemperature
+
+    );
+
+
+
+
+
+    setText(
+
+        "windSpeed",
+
+        data.windSpeed
+
+    );
+
+
+
+
+
+    setText(
+
+        "sourceName",
+
+        data.source_name
+
+    );
+
+
+
+
+
+    setText(
+
+        "sourceTime",
+
+        data.source_time
+
+    );
+
+
+
+
+
+    setText(
+
+        "fetchTime",
+
+        data.fetched_at
+
+    );
+
+
+
+
+
+    setText(
+
+        "timeZone",
+
+        data.record_timezone
+
+    );
+
+
+}
+
+
+
+
+
+
+
+
+
+// =======================================================
+// Status
+// =======================================================
+
+
+export function renderStatus(
+
+    status = {
+
+        freshness:
+            STATUS.FRESH,
+
+        error_code:
+            ERROR.NONE
 
     }
 
-    else if (change < 0) {
+){
 
-        element.textContent =
-            `▼ ${change.toFixed(1)} °C`;
 
-        element.className = "error";
+    const badge =
+        document.getElementById(
+            "statusBadge"
+        );
+
+
+
+    if(!badge){
+
+        return;
 
     }
 
-    else {
 
-        element.textContent =
-            "0.0 °C";
 
-        element.className = "";
+
+
+    badge.className = "";
+
+
+
+
+
+    if(
+        status.freshness
+        ===
+        STATUS.FRESH
+    ){
+
+
+        badge.textContent =
+            "🟢 Fresh";
+
+
+        badge.classList.add(
+            "success"
+        );
+
+
+    }
+
+    else{
+
+
+        badge.textContent =
+            "🟡 Stale";
+
+
+        badge.classList.add(
+            "warning"
+        );
+
+
+    }
+
+
+
+
+
+    setText(
+
+        "errorCode",
+
+        status.error_code
+
+    );
+
+
+
+
+
+    setText(
+
+        "statusMessage",
+
+        getStatusMessage(
+            status.error_code
+        )
+
+    );
+
+
+}
+
+
+
+
+
+
+
+
+// =======================================================
+// Error Message
+// =======================================================
+
+
+function getStatusMessage(
+    code
+){
+
+    switch(code){
+
+
+        case ERROR.TIMEOUT:
+
+            return "Request timeout. Retry required.";
+
+
+
+        case ERROR.AUTH:
+
+            return "External source rejected request.";
+
+
+
+        case ERROR.RATE_LIMIT:
+
+            return "API rate limit exceeded.";
+
+
+
+        case ERROR.OFFLINE:
+
+            return "Network unavailable.";
+
+
+
+        case ERROR.SCHEMA:
+
+            return "Response format changed.";
+
+
+
+        case ERROR.NONE:
+
+            return "Data updated successfully.";
+
+
+
+        default:
+
+            return "Unknown status.";
 
     }
 
 }
 
-export function renderHistory(history) {
+
+
+
+
+
+
+
+// =======================================================
+// Last Success
+// =======================================================
+
+
+export function renderLastSuccess(
+    reading
+){
+
+
+    if(!reading){
+
+
+        setText(
+            "lastTemperature",
+            "-"
+        );
+
+
+        setText(
+            "lastDate",
+            "-"
+        );
+
+
+        setText(
+            "lastStatus",
+            "-"
+        );
+
+
+        return;
+
+    }
+
+
+
+
+
+
+    setText(
+
+        "lastTemperature",
+
+        `${reading.normalized_value} ${reading.unit}`
+
+    );
+
+
+
+
+
+    setText(
+
+        "lastDate",
+
+        reading.fetched_at
+
+    );
+
+
+
+
+
+    setText(
+
+        "lastStatus",
+
+        "Fresh"
+
+    );
+
+
+}
+
+
+
+
+
+
+
+
+
+// =======================================================
+// History
+// =======================================================
+
+
+export function renderHistory(
+    history = []
+){
+
 
     const tbody =
-        document.getElementById("historyTable");
+        document.getElementById(
+            "historyTable"
+        );
 
-    if (!tbody) return;
+
+
+    if(!tbody){
+
+        return;
+
+    }
+
+
+
+
 
     tbody.innerHTML = "";
 
-    if (!history.length) {
+
+
+
+
+    if(history.length === 0){
+
 
         tbody.innerHTML = `
 
@@ -214,50 +502,300 @@ export function renderHistory(history) {
 
         `;
 
+
         return;
 
     }
 
-    history.forEach(item => {
 
-        tbody.innerHTML += `
 
-            <tr>
 
-                <td>${item.date}</td>
 
-                <td>${item.temperature} °C</td>
 
-            </tr>
+    history.forEach(
 
-        `;
+        item => {
 
-    });
+
+            tbody.innerHTML += `
+
+                <tr>
+
+                    <td>
+
+                        ${item.record_date}
+
+                    </td>
+
+
+                    <td>
+
+                        ${item.normalized_value}
+                        ${item.unit}
+
+                    </td>
+
+                </tr>
+
+            `;
+
+
+        }
+
+    );
+
 
 }
 
-export function clearDashboard() {
 
-    setText("temperature", "--");
 
-    setText("weatherDescription", "--");
 
-    setText("apparentTemperature", "--");
 
-    setText("windSpeed", "--");
 
-    setText("sourceTime", "--");
 
-    setText("fetchTime", "--");
 
-    setText("dailyChange", "--");
 
-    setText("lastTemperature", "--");
+// =======================================================
+// Daily Change
+// =======================================================
 
-    setText("lastDate", "--");
 
-    renderStatus();
+export function renderDailyChange(
+    delta
+){
+
+
+    const element =
+        document.getElementById(
+            "dailyChange"
+        );
+
+
+
+    if(!element){
+
+        return;
+
+    }
+
+
+
+
+
+    element.className = "";
+
+
+
+
+
+    if(
+        delta === null
+        ||
+        delta === undefined
+    ){
+
+
+        element.textContent =
+            "-";
+
+
+        return;
+
+    }
+
+
+
+
+
+
+    if(delta > 0){
+
+
+        element.textContent =
+
+            `▲ +${delta.toFixed(1)} °C`;
+
+
+        element.classList.add(
+            "success"
+        );
+
+
+    }
+
+    else if(delta < 0){
+
+
+        element.textContent =
+
+            `▼ ${delta.toFixed(1)} °C`;
+
+
+        element.classList.add(
+            "error"
+        );
+
+
+    }
+
+    else{
+
+
+        element.textContent =
+            "0.0 °C";
+
+
+    }
+
+
+}
+
+
+
+
+
+
+
+
+// =======================================================
+// Initialize
+// =======================================================
+
+
+export function initializeDashboard(
+    state
+){
+
+
+    if(!state){
+
+        return;
+
+    }
+
+
+
+
+
+    renderHistory(
+
+        state.daily_readings
+        ??
+        state.history
+        ??
+        []
+
+    );
+
+
+
+
+
+    renderLastSuccess(
+
+        state.last_success
+
+    );
+
+
+
+
+
+    renderStatus(
+
+        state.status
+
+    );
+
+
+
+
+
+    renderDailyChange(
+
+        state.last_delta
+
+    );
+
+
+}
+
+
+
+
+
+
+
+// =======================================================
+// Clear
+// =======================================================
+
+
+export function clearDashboard(){
+
+
+    const ids = [
+
+        "temperature",
+
+        "weatherDescription",
+
+        "apparentTemperature",
+
+        "windSpeed",
+
+        "sourceName",
+
+        "sourceTime",
+
+        "fetchTime",
+
+        "timeZone",
+
+        "lastTemperature",
+
+        "lastDate",
+
+        "lastStatus",
+
+        "dailyChange"
+
+    ];
+
+
+
+
+
+    ids.forEach(
+
+        id =>
+
+        setText(
+            id,
+            "-"
+        )
+
+    );
+
+
+
+
 
     renderHistory([]);
+
+
+
+
+
+    renderStatus({
+
+        freshness:
+            STATUS.FRESH,
+
+        error_code:
+            ERROR.NONE
+
+    });
+
 
 }

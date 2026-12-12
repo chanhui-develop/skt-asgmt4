@@ -1,126 +1,387 @@
-// ==============================
+// =======================================================
 // api.js
-// Open-Meteo API Module
-// ==============================
+// SKT ALEPH Assignment 4
+// Open-Meteo API Adapter
+// =======================================================
+
 
 import {
-    API_BASE_URL,
-    LATITUDE,
-    LONGITUDE,
-    TIMEZONE,
-    SOURCE_NAME
+
+    API
+
 } from "./constants.js";
 
-const WEATHER_CODES = {
-    0: "Clear Sky",
-    1: "Mainly Clear",
-    2: "Partly Cloudy",
-    3: "Overcast",
-    45: "Fog",
-    48: "Depositing Rime Fog",
-    51: "Light Drizzle",
-    53: "Moderate Drizzle",
-    55: "Dense Drizzle",
-    56: "Freezing Drizzle",
-    57: "Heavy Freezing Drizzle",
-    61: "Slight Rain",
-    63: "Moderate Rain",
-    65: "Heavy Rain",
-    66: "Freezing Rain",
-    67: "Heavy Freezing Rain",
-    71: "Slight Snow",
-    73: "Moderate Snow",
-    75: "Heavy Snow",
-    77: "Snow Grains",
-    80: "Rain Shower",
-    81: "Heavy Rain Shower",
-    82: "Violent Rain Shower",
-    85: "Snow Shower",
-    86: "Heavy Snow Shower",
-    95: "Thunderstorm",
-    96: "Thunderstorm With Hail",
-    99: "Heavy Thunderstorm With Hail"
-};
 
-function buildURL() {
 
-    const params = new URLSearchParams({
+import {
 
-        latitude: LATITUDE,
-        longitude: LONGITUDE,
+    nowISO
 
-        current: [
+} from "./mockClock.js";
+
+
+
+
+
+// =======================================================
+// Weather Description
+// =======================================================
+
+
+function getWeatherDescription(
+    code
+){
+
+    const map = {
+
+        0:"Clear Sky",
+
+        1:"Mainly Clear",
+
+        2:"Partly Cloudy",
+
+        3:"Overcast",
+
+        45:"Fog",
+
+        48:"Fog",
+
+        51:"Light Drizzle",
+
+        53:"Drizzle",
+
+        55:"Heavy Drizzle",
+
+        61:"Rain",
+
+        63:"Rain",
+
+        65:"Heavy Rain",
+
+        71:"Snow",
+
+        73:"Snow",
+
+        75:"Heavy Snow",
+
+        80:"Rain Shower",
+
+        81:"Rain Shower",
+
+        82:"Heavy Shower",
+
+        95:"Thunderstorm",
+
+        96:"Thunderstorm",
+
+        99:"Thunderstorm"
+
+    };
+
+
+    return map[code] ?? "Unknown";
+
+}
+
+
+
+
+
+
+
+// =======================================================
+// URL Builder
+// =======================================================
+
+
+function buildURL(){
+
+
+    const params = new URLSearchParams();
+
+
+    params.append(
+        "latitude",
+        API.LATITUDE
+    );
+
+
+    params.append(
+        "longitude",
+        API.LONGITUDE
+    );
+
+
+    params.append(
+
+        "current",
+
+        [
+
             "temperature_2m",
+
             "apparent_temperature",
+
             "weather_code",
+
             "wind_speed_10m"
-        ].join(","),
 
-        timezone: TIMEZONE
+        ].join(",")
 
-    });
+    );
 
-    return `${API_BASE_URL}?${params.toString()}`;
+
+
+    params.append(
+
+        "timezone",
+
+        API.TIMEZONE
+
+    );
+
+
+
+
+    return (
+
+        `${API.BASE_URL}?${params.toString()}`
+
+    );
+
 
 }
 
-function getWeatherDescription(code) {
 
-    return WEATHER_CODES[code] || "Unknown";
 
-}
 
-function createFetchTime() {
 
-    return new Date().toLocaleString("ko-KR", {
 
-        timeZone: TIMEZONE
 
-    });
 
-}
+// =======================================================
+// Validate Response
+// =======================================================
 
-export async function fetchWeather() {
 
-    const response = await fetch(buildURL());
+function validateResponse(
+    json
+){
 
-    if (!response.ok) {
 
-        throw new Error(`HTTP ${response.status}`);
+    if(
+        !json.current
+    ){
+
+        throw new Error(
+            "schema_error"
+        );
 
     }
 
-    const json = await response.json();
 
-    if (!json.current) {
 
-        throw new Error("Invalid API Response");
+
+    if(
+        typeof json.current.temperature_2m
+        !==
+        "number"
+    ){
+
+        throw new Error(
+            "schema_error"
+        );
 
     }
+
+
+    return true;
+
+}
+
+
+
+
+
+
+
+
+
+// =======================================================
+// Fetch Weather
+// =======================================================
+
+
+export async function fetchWeather(){
+
+
+    const response =
+
+        await fetch(
+
+            buildURL()
+
+        );
+
+
+
+
+
+    if(
+        !response.ok
+    ){
+
+        throw new Error(
+
+            `HTTP_${response.status}`
+
+        );
+
+    }
+
+
+
+
+
+    const json =
+
+        await response.json();
+
+
+
+
+
+    validateResponse(
+        json
+    );
+
+
+
+
+
+    const current =
+
+        json.current;
+
+
+
+
+
+
+    const fetchedAt =
+
+        nowISO();
+
+
+
+
+
 
     return {
 
-        source: SOURCE_NAME,
 
-        sourceTime: json.current.time,
+        // adapter contract
 
-        fetchTime: createFetchTime(),
+        signal_id:
 
-        timezone: TIMEZONE,
+            "seoul_temperature",
 
-        temperature: json.current.temperature_2m,
 
-        apparentTemperature: json.current.apparent_temperature,
 
-        windSpeed: json.current.wind_speed_10m,
 
-        weatherCode: json.current.weather_code,
+        normalized_value:
 
-        weatherDescription: getWeatherDescription(
+            current.temperature_2m,
 
-            json.current.weather_code
 
-        )
+
+
+        unit:
+
+            API.UNIT ?? "°C",
+
+
+
+
+        source_name:
+
+            API.SOURCE_NAME,
+
+
+
+
+        source_url:
+
+            API.SOURCE_URL,
+
+
+
+
+        source_time:
+
+            current.time,
+
+
+
+
+        fetched_at:
+
+            fetchedAt,
+
+
+
+
+        record_timezone:
+
+            API.TIMEZONE,
+
+
+
+
+        record_date:
+
+            null,
+
+
+
+
+
+
+        // display helper data
+
+        temperature:
+
+            current.temperature_2m,
+
+
+
+        apparentTemperature:
+
+            current.apparent_temperature,
+
+
+
+        windSpeed:
+
+            current.wind_speed_10m,
+
+
+
+        weatherCode:
+
+            current.weather_code,
+
+
+
+        weatherDescription:
+
+            getWeatherDescription(
+
+                current.weather_code
+
+            )
+
+
 
     };
 

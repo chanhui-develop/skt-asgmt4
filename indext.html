@@ -4,35 +4,54 @@
 <head>
 
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Weather Monitoring Dashboard</title>
+    <title>
+        Weather Monitoring Dashboard
+    </title>
+
 
     <link rel="stylesheet"
           href="css/style.css">
 
 </head>
 
+
 <body>
 
-    <div class="container">
 
-        <!-- Header -->
+<div class="container">
 
-        <header class="header">
 
-            <div>
+    <!-- =====================
+         Header
+    ====================== -->
 
-                <h1>🌤 Weather Monitoring Dashboard</h1>
 
-                <p class="subtitle">
+    <header class="header">
 
-                    Real-Time Weather Information
 
-                </p>
+        <div>
 
-            </div>
+            <h1>
+                🌤 Weather Monitoring Dashboard
+            </h1>
+
+
+            <p class="subtitle">
+
+                External Data Monitoring
+                (Open-Meteo)
+
+            </p>
+
+        </div>
+
+
+
+        <div class="headerButtons">
 
             <button id="refreshButton">
 
@@ -40,340 +59,647 @@
 
             </button>
 
-        </header>
+
+            <button id="retryButton">
+
+                Retry
+
+            </button>
+
+        </div>
+
+
+    </header>
 
 
 
-        <!-- Top Cards -->
 
-        <section class="topGrid">
 
-            <!-- Current Weather -->
 
-            <div class="card">
 
-                <h2>Current Weather</h2>
 
-                <div class="temperature">
+    <!-- =====================
+         Current Data
+    ====================== -->
 
-                    <span id="temperature">
 
-                        --
+    <section class="topGrid">
 
-                    </span>
 
-                    <span>
+        <div class="card">
 
-                        °C
 
-                    </span>
+            <h2>
+                Current Weather
+            </h2>
 
-                </div>
 
-                <p>
 
-                    Weather :
+            <div class="temperature">
 
-                    <span id="weatherDescription">
 
-                        --
+                <span id="temperature">
 
-                    </span>
+                    -
 
-                </p>
+                </span>
 
-                <p>
 
-                    Feels Like :
-
-                    <span id="apparentTemperature">
-
-                        --
-
-                    </span>
+                <span>
 
                     °C
 
-                </p>
+                </span>
 
-                <p>
-
-                    Wind Speed :
-
-                    <span id="windSpeed">
-
-                        --
-
-                    </span>
-
-                    km/h
-
-                </p>
-
-                <div id="dailyChange">
-
-                    --
-
-                </div>
 
             </div>
 
 
 
-            <!-- Status -->
 
-            <div class="card">
 
-                <h2>Current Status</h2>
+            <p>
 
-                <div id="statusBadge">
+                Weather :
 
-                    🟢 Fresh
+                <span id="weatherDescription">
 
-                </div>
+                    -
 
-                <p>
+                </span>
 
-                    Error Code :
 
-                    <span id="errorCode">
-
-                        none
-
-                    </span>
-
-                </p>
-
-                <p>
-
-                    Message :
-
-                    <span id="statusMessage">
-
-                        Ready
-
-                    </span>
-
-                </p>
-
-            </div>
-
-        </section>
+            </p>
 
 
 
-        <!-- Source Information -->
 
-        <section class="card">
 
-            <h2>Source Information</h2>
+            <p>
 
-            <div class="infoGrid">
+                Normalized Value :
 
-                <div>
+                <span id="normalizedValue">
 
-                    <strong>Source</strong>
+                    -
 
-                    <p id="sourceName">
+                </span>
 
-                        Open-Meteo
 
-                    </p>
+            </p>
 
-                </div>
 
-                <div>
 
-                    <strong>Source Time</strong>
 
-                    <p id="sourceTime">
+            <p>
 
-                        --
+                Unit :
 
-                    </p>
+                <span id="unit">
 
-                </div>
+                    °C
 
-                <div>
+                </span>
 
-                    <strong>Fetch Time</strong>
 
-                    <p id="fetchTime">
+            </p>
 
-                        --
 
-                    </p>
 
-                </div>
 
-                <div>
 
-                    <strong>Time Zone</strong>
+            <div id="dailyChange">
 
-                    <p id="timeZone">
-
-                        Asia/Seoul
-
-                    </p>
-
-                </div>
+                -
 
             </div>
 
-        </section>
+
+
+        </div>
 
 
 
-        <!-- Last Success + History -->
 
-        <section class="bottomGrid">
 
-            <!-- Last Success -->
 
-            <div class="card">
 
-                <h2>Last Successful Data</h2>
 
-                <p>
+        <!-- Status -->
 
-                    Temperature :
 
-                    <span id="lastTemperature">
+        <div class="card">
 
-                        --
 
-                    </span>
+            <h2>
+                Data Status
+            </h2>
 
-                </p>
 
-                <p>
 
-                    Date :
+            <div id="statusBadge">
 
-                    <span id="lastDate">
-
-                        --
-
-                    </span>
-
-                </p>
-
-                <p>
-
-                    Status :
-
-                    <span id="lastStatus">
-
-                        Fresh
-
-                    </span>
-
-                </p>
+                🟢 Fresh
 
             </div>
 
 
 
-            <!-- History -->
 
-            <div class="card">
+            <p>
 
-                <h2>Daily History</h2>
+                Error Code :
 
-                <table>
+                <span id="errorCode">
 
-                    <thead>
+                    none
 
-                        <tr>
+                </span>
 
-                            <th>Date</th>
 
-                            <th>Temperature</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="historyTable">
-
-                        <tr>
-
-                            <td colspan="2">
-
-                                No history
-
-                            </td>
-
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
+            </p>
 
 
 
-        <!-- Fixture -->
 
-        <section class="card">
 
-            <h2>Failure Fixture Test</h2>
+            <p>
 
-            <div class="fixtureGrid">
+                Message :
 
-                <button id="normalButton">
+                <span id="statusMessage">
 
-                    Normal
+                    Ready
 
-                </button>
+                </span>
 
-                <button id="timeoutButton">
 
-                    Timeout
+            </p>
 
-                </button>
 
-                <button id="unauthorizedButton">
 
-                    401 / 403
+        </div>
 
-                </button>
 
-                <button id="rateLimitButton">
 
-                    Rate Limit
+    </section>
 
-                </button>
 
-                <button id="offlineButton">
 
-                    Offline
 
-                </button>
 
-                <button id="schemaButton">
 
-                    Schema Error
 
-                </button>
 
-                <button id="recoverButton">
 
-                    Recover
+    <!-- =====================
+         Source Information
+    ====================== -->
 
-                </button>
+
+    <section class="card">
+
+
+        <h2>
+            Source Information
+        </h2>
+
+
+
+
+        <div class="infoGrid">
+
+
+            <div>
+
+                <strong>
+                    Source
+                </strong>
+
+
+                <p id="sourceName">
+
+                    Open-Meteo
+
+                </p>
+
 
             </div>
 
-        </section>
 
-    </div>
 
-    <script type="module"
-            src="js/app.js"></script>
+
+
+            <div>
+
+                <strong>
+                    Source Time
+                </strong>
+
+
+                <p id="sourceTime">
+
+                    -
+
+                </p>
+
+
+            </div>
+
+
+
+
+
+            <div>
+
+                <strong>
+                    Fetch Time
+                </strong>
+
+
+                <p id="fetchTime">
+
+                    -
+
+                </p>
+
+
+            </div>
+
+
+
+
+
+            <div>
+
+                <strong>
+                    Time Zone
+                </strong>
+
+
+                <p id="timeZone">
+
+                    Asia/Seoul
+
+                </p>
+
+
+            </div>
+
+
+
+        </div>
+
+
+    </section>
+
+
+
+
+
+
+
+
+
+    <!-- =====================
+         Last Success
+    ====================== -->
+
+
+    <section class="bottomGrid">
+
+
+
+        <div class="card">
+
+
+            <h2>
+
+                Last Successful Data
+
+            </h2>
+
+
+
+
+
+            <p>
+
+                Temperature :
+
+                <span id="lastTemperature">
+
+                    -
+
+                </span>
+
+
+            </p>
+
+
+
+
+
+            <p>
+
+                Normalized Value :
+
+                <span id="lastNormalized">
+
+                    -
+
+                </span>
+
+
+            </p>
+
+
+
+
+
+            <p>
+
+                Source :
+
+                <span id="lastSource">
+
+                    -
+
+                </span>
+
+
+            </p>
+
+
+
+
+
+            <p>
+
+                Date :
+
+                <span id="lastDate">
+
+                    -
+
+                </span>
+
+
+            </p>
+
+
+
+
+
+            <p>
+
+                Status :
+
+                <span id="lastStatus">
+
+                    Fresh
+
+                </span>
+
+
+            </p>
+
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+        <!-- History -->
+
+
+        <div class="card">
+
+
+            <h2>
+
+                Daily History
+
+            </h2>
+
+
+
+
+
+            <table>
+
+
+
+                <thead>
+
+
+                    <tr>
+
+
+                        <th>
+
+                            Date
+
+                        </th>
+
+
+
+                        <th>
+
+                            Temperature
+
+                        </th>
+
+
+
+                    </tr>
+
+
+                </thead>
+
+
+
+
+
+                <tbody id="historyTable">
+
+
+                    <tr>
+
+
+                        <td colspan="2">
+
+
+                            No history
+
+
+                        </td>
+
+
+                    </tr>
+
+
+
+                </tbody>
+
+
+
+
+            </table>
+
+
+
+        </div>
+
+
+
+    </section>
+
+
+
+
+
+
+
+
+
+    <!-- =====================
+         Fixture Test
+    ====================== -->
+
+
+    <section class="card">
+
+
+        <h2>
+
+            Failure Fixture Test
+
+        </h2>
+
+
+
+
+        <p class="fixtureDescription">
+
+            Synthetic test data only.
+            Used to verify fallback behavior.
+
+        </p>
+
+
+
+
+
+        <div class="fixtureGrid">
+
+
+
+
+
+            <button id="normalButton">
+
+                Normal
+
+            </button>
+
+
+
+
+
+            <button id="timeoutButton">
+
+                Timeout
+
+            </button>
+
+
+
+
+
+            <button id="unauthorizedButton">
+
+                401 / 403
+
+            </button>
+
+
+
+
+
+            <button id="rateLimitButton">
+
+                Rate Limit
+
+            </button>
+
+
+
+
+
+            <button id="offlineButton">
+
+                Offline
+
+            </button>
+
+
+
+
+
+            <button id="schemaButton">
+
+                Schema Error
+
+            </button>
+
+
+
+
+
+            <button id="recoverButton">
+
+                Recover D2
+
+            </button>
+
+
+
+
+
+        </div>
+
+
+
+    </section>
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+
+<script type="module"
+        src="js/app.js">
+
+</script>
+
+
 
 </body>
 
