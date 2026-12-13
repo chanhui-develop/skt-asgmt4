@@ -1,0 +1,81 @@
+검증 대상:
+t04-real-information-board-public-v1.zip 내부 fixture 및 schema 파일
+
+검증 방법:
+1. 공개 fixture package ZIP 다운로드
+2. asset-manifest.json의 SHA-256 목록 확인
+3. 제공된 fixture 파일별 SHA-256 대조
+
+검증 결과:
+asset-manifest.json 기준 hash와 실제 파일 hash 일치 확인
+
+검증 내용:
+
+- Powershell로 얻은 hash 값
+
+
+PS C:\Users\chanh\Downloads\t04-real-information-board-public-v1\t04-real-information-board-public-v1> Get-FileHash ".\fixture.schema.json" -Algorithm SHA256
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          022A0F279FC740A04F8C04989CB7FA242456313F826B848224009709B36F9109       C:\Users\chanh\Downloads\t04-real-information-board...
+
+
+PS C:\Users\chanh\Downloads\t04-real-information-board-public-v1\t04-real-information-board-public-v1> Get-FileHash ".\fixtures\auth-401.json" -Algorithm SHA256
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          43137419D6CC220DABB2D2A99E63C369070F8686393D34FD3EEA741D0B1AE5FD       C:\Users\chanh\Downloads\t04-real-information-board...
+
+
+PS C:\Users\chanh\Downloads\t04-real-information-board-public-v1\t04-real-information-board-public-v1> Get-FileHash ".\fixtures\normal-d1-a.json" -Algorithm SHA256
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          14BCC9267F40B4BEC2ECB87F2886ABBE0536905EF6D398D21AB4041F3410F696       C:\Users\chanh\Downloads\t04-real-information-board...
+
+
+PS C:\Users\chanh\Downloads\t04-real-information-board-public-v1\t04-real-information-board-public-v1> Get-FileHash ".\fixtures\normal-d1-b.json" -Algorithm SHA256
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          4A9A688A94ACBF8DECBA59F6F01991121FD03A322364239606F39872BAB866B1       C:\Users\chanh\Downloads\t04-real-information-board...
+
+
+PS C:\Users\chanh\Downloads\t04-real-information-board-public-v1\t04-real-information-board-public-v1> Get-FileHash ".\fixtures\normal-d2.json" -Algorithm SHA256
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+SHA256          8194B41D81838446D99611B34343B12B10AFCF8A3E7A56D8A5E5AD6F7AFC86F4       C:\Users\chanh\Downloads\t04-real-information-board...
+
+
+
+
+-  파일에서 얻은 값
+{
+      "path": "fixture.schema.json",
+      "bytes": 1869,
+      "sha256": "022a0f279fc740a04f8c04989cb7fa242456313f826b848224009709b36f9109"
+    },
+    {
+      "path": "fixtures/auth-401.json",
+      "bytes": 591,
+      "sha256": "43137419d6cc220dabb2d2a99e63c369070f8686393d34fd3eea741d0b1ae5fd"
+    },
+    {
+      "path": "fixtures/normal-d1-a.json",
+      "bytes": 939,
+      "sha256": "14bcc9267f40b4bec2ecb87f2886abbe0536905ef6d398d21ab4041f3410f696"
+    },
+    {
+      "path": "fixtures/normal-d1-b.json",
+      "bytes": 982,
+      "sha256": "4a9a688a94acbf8decba59f6f01991121fd03a322364239606f39872bab866b1"
+    },
+    {
+      "path": "fixtures/normal-d2.json",
+      "bytes": 945,
+      "sha256": "8194b41d81838446d99611b34343b12b10afcf8a3e7a56d8a5e5ad6f7afc86f4"
+    }
+
+    검수 결과 : success
