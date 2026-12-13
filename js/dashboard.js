@@ -1,9 +1,8 @@
 // =======================================================
 // dashboard.js
 // SKT ALEPH Assignment 4
-// Dashboard Renderer
+// External Data Monitoring Dashboard Renderer
 // =======================================================
-
 
 import {
     DISPLAY,
@@ -12,18 +11,13 @@ import {
     COLOR
 } from "./constants.js";
 
-
 import {
-    formatDateTime,
-    formatTemperature
+    formatDateTime
 } from "./utils.js";
-
-
 
 // =======================================================
 // DOM Helper
 // =======================================================
-
 
 function $(id) {
 
@@ -32,75 +26,41 @@ function $(id) {
 }
 
 
-
-function setText(
-
-    id,
-
-    value
-
-) {
-
+function setText(id, value) {
 
     const element = $(id);
 
-
-    if (!element) {
-
-        return;
-
-    }
-
+    if (!element) return;
 
     element.textContent =
-
-        value ??
-        DISPLAY.EMPTY;
+        value ?? DISPLAY.EMPTY;
 
 }
 
 
-
-
-
 // =======================================================
-// Current Reading
+// Current Data
 // =======================================================
 
-
-export function renderCurrent(
-
-    reading
-
-) {
+export function renderCurrent(reading) {
 
 
     if (!reading) {
-
 
         setText(
             "temperature",
             DISPLAY.EMPTY
         );
 
-
-        setText(
-            "weatherDescription",
-            DISPLAY.EMPTY
-        );
-
-
         setText(
             "normalizedValue",
             DISPLAY.EMPTY
         );
 
-
         setText(
             "unit",
             DISPLAY.EMPTY
         );
-
 
         return;
 
@@ -112,24 +72,9 @@ export function renderCurrent(
 
         "temperature",
 
-        formatTemperature(
-
-            reading.normalized_value
-
-        )
+        reading.normalized_value
 
     );
-
-
-
-    setText(
-
-        "weatherDescription",
-
-        reading.weather_description
-
-    );
-
 
 
     setText(
@@ -141,7 +86,6 @@ export function renderCurrent(
     );
 
 
-
     setText(
 
         "unit",
@@ -149,6 +93,43 @@ export function renderCurrent(
         reading.unit
 
     );
+
+}
+
+
+
+// =======================================================
+// Source Information
+// =======================================================
+
+export function renderSource(reading) {
+
+
+    if (!reading) {
+
+        setText(
+            "sourceName",
+            DISPLAY.EMPTY
+        );
+
+        setText(
+            "sourceTime",
+            DISPLAY.EMPTY
+        );
+
+        setText(
+            "fetchTime",
+            DISPLAY.EMPTY
+        );
+
+        setText(
+            "timeZone",
+            DISPLAY.EMPTY
+        );
+
+        return;
+
+    }
 
 
 
@@ -161,19 +142,15 @@ export function renderCurrent(
     );
 
 
-
     setText(
 
         "sourceTime",
 
         formatDateTime(
-
             reading.source_time
-
         )
 
     );
-
 
 
     setText(
@@ -181,13 +158,10 @@ export function renderCurrent(
         "fetchTime",
 
         formatDateTime(
-
             reading.fetched_at
-
         )
 
     );
-
 
 
     setText(
@@ -202,34 +176,31 @@ export function renderCurrent(
 
 
 
-
-
 // =======================================================
 // Status
 // =======================================================
 
-
-export function renderStatus(
-
-    status
-
-) {
+export function renderStatus(status, lastRun) {
 
 
-    const badge =
-        $("statusBadge");
+    const badge = $("statusBadge");
 
 
-
-    if (!badge || !status) {
-
-        return;
-
-    }
+    if (!badge) return;
 
 
 
     badge.className = "";
+
+
+
+    if (!status) {
+
+        badge.textContent = "Unknown";
+
+        return;
+
+    }
 
 
 
@@ -242,17 +213,13 @@ export function renderStatus(
             badge.textContent =
                 "🟢 Fresh";
 
-
             badge.style.background =
                 "#dcfce7";
-
 
             badge.style.color =
                 COLOR.FRESH;
 
-
             break;
-
 
 
 
@@ -272,7 +239,6 @@ export function renderStatus(
 
 
             break;
-
 
 
 
@@ -308,34 +274,34 @@ export function renderStatus(
     const messages = {
 
 
-        [ERROR.NONE]:
+        none:
 
             "Ready",
 
 
-        [ERROR.TIMEOUT]:
+        timeout:
 
-            "Timeout occurred.",
+            "External response timeout.",
 
 
-        [ERROR.AUTH]:
+        auth:
 
             "Authorization failed.",
 
 
-        [ERROR.RATE_LIMIT]:
+        rate_limit:
 
             "Rate limit exceeded.",
 
 
-        [ERROR.OFFLINE]:
+        offline:
 
-            "Offline.",
+            "Offline state.",
 
 
-        [ERROR.SCHEMA]:
+        schema_error:
 
-            "Schema error."
+            "Response schema changed."
 
     };
 
@@ -345,9 +311,7 @@ export function renderStatus(
 
         "statusMessage",
 
-        messages[status.errorCode]
-
-        ??
+        messages[status.errorCode] ??
 
         "Unknown"
 
@@ -357,120 +321,29 @@ export function renderStatus(
 
 
 
-
-
-// =======================================================
-// Daily Change
-// =======================================================
-
-
-export function renderDailyChange(
-
-    comparison
-
-) {
-
-
-    const element =
-        $("dailyChange");
-
-
-
-    if (!element) {
-
-        return;
-
-    }
-
-
-
-    if (
-
-        !comparison
-
-        ||
-
-        comparison.state !== "comparable"
-
-    ) {
-
-
-        element.textContent =
-            "Daily Change: insufficient data";
-
-
-        return;
-
-    }
-
-
-
-
-    const sign =
-
-        comparison.direction === "increase"
-
-            ? "+"
-
-            : comparison.direction === "decrease"
-
-            ? "-"
-
-            : "";
-
-
-
-    element.textContent =
-
-        `Daily Change: ${sign}${comparison.magnitude}${comparison.unit}`;
-
-}
-
-
-
-
-
 // =======================================================
 // History
 // =======================================================
 
-
-export function renderHistory(
-
-    history
-
-) {
+export function renderHistory(history = []) {
 
 
-    const table =
+    const tbody =
         $("historyTable");
 
 
-
-    if (!table) {
-
-        return;
-
-    }
+    if (!tbody) return;
 
 
 
-    table.innerHTML = "";
+    tbody.innerHTML = "";
 
 
 
-    if (
-
-        !history
-
-        ||
-
-        history.length === 0
-
-    ) {
+    if (!history.length) {
 
 
-        table.innerHTML = `
+        tbody.innerHTML = `
 
             <tr>
 
@@ -491,45 +364,101 @@ export function renderHistory(
 
 
 
-
-    history
-
-        .slice()
-
-        .reverse()
-
-        .forEach(row => {
+    history.forEach(row => {
 
 
-            const tr =
-                document.createElement(
-                    "tr"
-                );
+        const tr =
+            document.createElement("tr");
 
 
 
-            tr.innerHTML = `
+        tr.innerHTML = `
 
-                <td>
-                    ${row.recordDate}
-                </td>
+            <td>
 
-                <td>
-                    ${formatTemperature(row.temperature)} °C
-                </td>
+                ${row.recordDate}
 
-            `;
+            </td>
 
 
+            <td>
 
-            table.appendChild(tr);
+                ${row.normalizedValue}
+
+                ${row.unit}
+
+            </td>
+
+        `;
 
 
-        });
+
+        tbody.appendChild(tr);
+
+
+    });
 
 }
 
 
+
+// =======================================================
+// Daily Comparison
+// =======================================================
+
+export function renderDailyChange(comparison) {
+
+
+    const element =
+        $("dailyChange");
+
+
+    if (!element) return;
+
+
+
+    if (
+
+        !comparison ||
+
+        comparison.state !== "comparable"
+
+    ) {
+
+
+        element.textContent =
+            "전일 대비 데이터 없음";
+
+
+        return;
+
+    }
+
+
+
+    const symbol =
+
+        comparison.direction === "increase"
+
+            ? "▲"
+
+            :
+
+        comparison.direction === "decrease"
+
+            ? "▼"
+
+            :
+
+            "=";
+
+
+
+    element.textContent =
+
+        `${symbol} ${comparison.magnitude}${comparison.unit}`;
+
+}
 
 
 
@@ -537,50 +466,33 @@ export function renderHistory(
 // Last Success
 // =======================================================
 
-
-export function renderLastSuccess(
-
-    reading
-
-) {
+export function renderLastSuccess(reading) {
 
 
     if (!reading) {
 
 
         setText(
-
             "lastTemperature",
-
             DISPLAY.EMPTY
-
         );
 
 
         setText(
-
             "lastNormalized",
-
             DISPLAY.EMPTY
-
         );
 
 
         setText(
-
             "lastSource",
-
             DISPLAY.EMPTY
-
         );
 
 
         setText(
-
             "lastDate",
-
             DISPLAY.EMPTY
-
         );
 
 
@@ -590,15 +502,13 @@ export function renderLastSuccess(
 
 
 
-
     setText(
 
         "lastTemperature",
 
-        `${formatTemperature(reading.normalized_value)} °C`
+        reading.normalized_value
 
     );
-
 
 
     setText(
@@ -610,7 +520,6 @@ export function renderLastSuccess(
     );
 
 
-
     setText(
 
         "lastSource",
@@ -618,7 +527,6 @@ export function renderLastSuccess(
         reading.source_name
 
     );
-
 
 
     setText(
@@ -629,66 +537,5 @@ export function renderLastSuccess(
 
     );
 
-
-
-    setText(
-
-        "lastStatus",
-
-        "Fresh"
-
-    );
-
-}
-
-
-
-
-
-// =======================================================
-// Render All
-// =======================================================
-
-
-export function renderDashboard(
-
-    state
-
-) {
-
-
-    renderCurrent(
-
-        state.currentReading
-
-    );
-
-
-    renderStatus(
-
-        state.status
-
-    );
-
-
-    renderDailyChange(
-
-        state.comparison
-
-    );
-
-
-    renderHistory(
-
-        state.history
-
-    );
-
-
-    renderLastSuccess(
-
-        state.lastSuccess
-
-    );
 
 }

@@ -1,40 +1,20 @@
 // =======================================================
 // adapter.js
 // SKT ALEPH Assignment 4
-// State Transition Adapter
+// ALEPH T04 State Transition Adapter
+// Contract Version: 1.1.0
 // =======================================================
-
-
-import {
-    ERROR
-} from "./constants.js";
-
-import {
-    deepClone,
-    getKSTDate,
-    calculateDelta,
-    getDeltaDirection
-} from "./utils.js";
-
 
 
 // =======================================================
 // Constants
 // =======================================================
 
-
-export const SCHEMA_VERSION =
-    "aleph-t04-state-v1";
-
-
-// 외부 normalized reading 검증용
-const REQUIRED_READING_KEYS = Object.freeze([
+const NORMALIZED_KEYS = Object.freeze([
 
     "signal_id",
 
     "normalized_value",
-
-    "weather_description",
 
     "unit",
 
@@ -53,71 +33,96 @@ const REQUIRED_READING_KEYS = Object.freeze([
 ]);
 
 
+const ERROR_CODES = Object.freeze([
+
+    "timeout",
+
+    "auth",
+
+    "rate_limit",
+
+    "offline",
+
+    "schema_error"
+
+]);
 
 
 // =======================================================
-// State Factory
+// Clone
 // =======================================================
 
+function clone(value) {
+
+    return structuredClone(value);
+
+}
+
+
+
+// =======================================================
+// Default State
+// =======================================================
 
 export function resetEvaluationState() {
-
 
     return {
 
         schemaVersion:
-            SCHEMA_VERSION,
+
+            "aleph-t04-state-v1",
 
 
         history: [],
 
 
-        currentReading:
-            null,
+        currentReading: null,
 
 
-        lastSuccess:
-            null,
+        lastSuccess: null,
 
 
         status: {
 
-            state:
-                "fresh",
+            state: "fresh",
 
-            errorCode:
-                ERROR.NONE
+            errorCode: "none"
 
         },
+
+
+        lastDelta: null,
 
 
         comparison: {
 
-            state:
-                "insufficient",
+            state: "insufficient",
 
-            direction:
-                null,
+            direction: null,
 
-            magnitude:
-                null,
+            magnitude: null,
 
-            unit:
-                null
+            unit: null
 
         },
 
 
-        lastDelta:
-            null,
+        lastRun: {
+
+            fixtureId: null,
+
+            outcome: "none",
+
+            errorCode: "none",
+
+            virtualNow: null,
+
+            retryAfterSeconds: null
+
+        },
 
 
-        lastRun:
-            null,
-
-
-        sequence:
-            0
+        sequence: 0
 
     };
 
@@ -126,20 +131,16 @@ export function resetEvaluationState() {
 
 
 // =======================================================
-// Validate External Reading
+// Validate Normalized Reading
 // =======================================================
 
-
-export function validateNormalizedReading(
-    reading
-) {
+export function validateNormalizedReading(reading) {
 
 
-    for (const key of REQUIRED_READING_KEYS) {
+    for (const key of NORMALIZED_KEYS) {
 
 
         if (!(key in reading)) {
-
 
             throw new Error(
 
@@ -157,14 +158,7 @@ export function validateNormalizedReading(
 
         typeof reading.normalized_value !== "number"
 
-        ||
-
-        Number.isNaN(
-            reading.normalized_value
-        )
-
     ) {
-
 
         throw new Error(
 
@@ -178,42 +172,147 @@ export function validateNormalizedReading(
 
     if (
 
-        typeof reading.weather_description
-        !==
-        "string"
+        reading.record_timezone !== "Asia/Seoul"
 
     ) {
 
-
         throw new Error(
 
-            "Invalid weather description"
+            "Invalid timezone"
 
         );
 
     }
 
 
-
     return true;
 
 }
-// =======================================================
-// Normalize History Row
-// =======================================================
 
 
-function createHistoryRow(
-    reading
+
+// =======================================================
+// Comparison
+// =======================================================
+
+function calculateComparison(
+
+    history,
+
+    current
+
 ) {
+
+
+    const previous = history
+
+        .filter(row =>
+
+            row.signalId === current.signal_id &&
+
+            row.recordDate < current.record_date
+
+        )
+
+        .sort((a,b)=>
+
+            b.recordDate.localeCompare(
+
+                a.recordDate
+
+            )
+
+        )[0];
+
+
+
+    if (!previous) {
+
+
+        return {
+
+            state:"insufficient",
+
+            direction:null,
+
+            magnitude:null,
+
+            unit:null
+
+        };
+
+    }
+
+
+
+    const delta =
+
+        current.normalized_value -
+
+        previous.normalizedValue;
+
 
 
     return {
 
+        state:"comparable",
+
+        direction:
+
+            delta > 0
+
+                ? "increase"
+
+                : delta < 0
+
+                ? "decrease"
+
+                : "same",
+
+
+        magnitude:
+
+            Math.abs(delta),
+
+
+        unit:
+
+            current.unit
+
+    };
+
+}
+
+
+
+// =======================================================
+// Success Transition
+// =======================================================
+
+export function applySuccessfulReading(
+
+    inputState,
+
+    reading,
+
+    meta = {}
+
+) {
+
+
+    validateNormalizedReading(reading);
+
+
+
+    const state = clone(inputState);
+
+
+
+    const row = {
+
         recordId:
 
             `${reading.signal_id}-${reading.record_date}`,
-
 
         signalId:
 
@@ -225,14 +324,9 @@ function createHistoryRow(
             reading.record_date,
 
 
-        temperature:
+        normalizedValue:
 
             reading.normalized_value,
-
-
-        weatherDescription:
-
-            reading.weather_description,
 
 
         unit:
@@ -257,166 +351,33 @@ function createHistoryRow(
 
         fetchedAt:
 
-            reading.fetched_at
+            reading.fetched_at,
+
+
+        recordTimezone:
+
+            reading.record_timezone
 
     };
 
-}
 
 
+    const existingIndex = state.history.findIndex(
 
+        item =>
 
+            item.signalId === row.signalId &&
 
-// =======================================================
-// Comparison
-// =======================================================
-
-
-function calculateComparison(
-    history,
-    currentReading
-) {
-
-
-    const previous = history
-
-        .filter(
-
-            row =>
-
-                row.signalId === currentReading.signal_id
-
-                &&
-
-                row.recordDate < currentReading.record_date
-
-        )
-
-        .sort(
-
-            (a,b) =>
-
-                b.recordDate.localeCompare(
-                    a.recordDate
-                )
-
-        )[0];
-
-
-
-    if (!previous) {
-
-
-        return {
-
-            state:
-                "insufficient",
-
-            direction:
-                null,
-
-            magnitude:
-                null,
-
-            unit:
-                null
-
-        };
-
-    }
-
-
-
-    const delta = calculateDelta(
-
-        currentReading.normalized_value,
-
-        previous.temperature
+            item.recordDate === row.recordDate
 
     );
-
-
-
-    return {
-
-        state:
-            "comparable",
-
-
-        direction:
-
-            getDeltaDirection(delta),
-
-
-        magnitude:
-
-            Math.abs(delta),
-
-
-        unit:
-
-            currentReading.unit
-
-    };
-
-}
-
-
-
-
-
-// =======================================================
-// Success Transition
-// =======================================================
-
-
-export function applySuccessfulReading(
-
-    inputState,
-
-    reading,
-
-    meta = {}
-
-) {
-
-
-    validateNormalizedReading(
-        reading
-    );
-
-
-
-    const state =
-        deepClone(inputState);
-
-
-
-    const historyRow =
-        createHistoryRow(
-            reading
-        );
-
-
-
-    const existingIndex =
-
-        state.history.findIndex(
-
-            row =>
-
-                row.recordId ===
-                historyRow.recordId
-
-        );
 
 
 
     if (existingIndex >= 0) {
 
 
-        state.history[existingIndex] =
-            historyRow;
+        state.history[existingIndex] = row;
 
 
     }
@@ -424,9 +385,7 @@ export function applySuccessfulReading(
     else {
 
 
-        state.history.push(
-            historyRow
-        );
+        state.history.push(row);
 
 
     }
@@ -435,53 +394,50 @@ export function applySuccessfulReading(
 
     state.history.sort(
 
-        (a,b) =>
+        (a,b)=>
 
             a.recordDate.localeCompare(
+
                 b.recordDate
+
             )
 
     );
 
 
 
-    state.currentReading =
-        deepClone(reading);
+    state.currentReading = clone(reading);
 
 
 
-    state.lastSuccess =
-        deepClone(reading);
+    state.lastSuccess = clone(reading);
 
 
 
     state.status = {
 
-        state:
-            "fresh",
+        state:"fresh",
 
-        errorCode:
-            ERROR.NONE
+        errorCode:"none"
 
     };
 
 
 
-    state.comparison =
+    const comparison = calculateComparison(
 
-        calculateComparison(
+        state.history,
 
-            state.history,
+        reading
 
-            reading
-
-        );
+    );
 
 
 
-    state.lastDelta =
+    state.comparison = comparison;
 
-        state.comparison.magnitude;
+
+    state.lastDelta = comparison.magnitude;
 
 
 
@@ -499,27 +455,23 @@ export function applySuccessfulReading(
 
         errorCode:
 
-            ERROR.NONE,
+            "none",
 
 
         virtualNow:
 
-            meta.virtualNow ??
-
-            reading.fetched_at,
+            meta.virtualNow ?? null,
 
 
         retryAfterSeconds:
 
-            meta.retryAfterSeconds ??
-
-            null
+            meta.retryAfterSeconds ?? null
 
     };
 
 
 
-    state.sequence += 1;
+    state.sequence++;
 
 
 
@@ -529,12 +481,9 @@ export function applySuccessfulReading(
 
 
 
-
-
 // =======================================================
 // Error Transition
 // =======================================================
-
 
 export function applyError(
 
@@ -547,20 +496,11 @@ export function applyError(
 ) {
 
 
-    const allowedErrors = Object.values(
-        ERROR
-    );
-
-
-
     if (
 
-        !allowedErrors.includes(
-            errorCode
-        )
+        !ERROR_CODES.includes(errorCode)
 
     ) {
-
 
         throw new Error(
 
@@ -572,15 +512,13 @@ export function applyError(
 
 
 
-    const state =
-        deepClone(inputState);
+    const state = clone(inputState);
 
 
 
     state.status = {
 
-        state:
-            "stale",
+        state:"stale",
 
         errorCode
 
@@ -616,254 +554,179 @@ export function applyError(
 
 
 
-    state.sequence += 1;
-
+    state.sequence++;
 
 
     return state;
 
 }
-// =======================================================
-// Fixture Transition
-// =======================================================
 
+
+
+// =======================================================
+// Fixture Runner
+// =======================================================
 
 export function runFixture(
-
     state,
-
     fixture
-
 ) {
-
 
     if (!fixture) {
 
-
-        return applyError(
-
-            state,
-
-            ERROR.SCHEMA
-
+        throw new Error(
+            "Invalid fixture"
         );
 
     }
-
-
-
-
-    const meta = {
-
-        fixtureId:
-
-            fixture.fixture_id ?? null,
-
-
-        virtualNow:
-
-            fixture.virtual_now ?? null,
-
-
-        retryAfterSeconds:
-
-            fixture.transport
-                ?.headers
-                ?.["retry-after"]
-
-            ??
-
-            null
-
-    };
-
-
-
-
-
-    // ===============================
-    // Transport Error
-    // ===============================
-
-
-    if (
-
-        fixture.transport?.mode ===
-        "timeout"
-
-    ) {
-
-
-        return applyError(
-
-            state,
-
-            ERROR.TIMEOUT,
-
-            meta
-
-        );
-
-    }
-
 
 
 
     if (
 
-        fixture.transport?.mode ===
-        "offline"
+        fixture.transport.mode === "timeout"
 
     ) {
-
 
         return applyError(
 
             state,
 
-            ERROR.OFFLINE,
+            "timeout",
 
-            meta
+            {
+
+                fixture_id:
+                    fixture.fixture_id,
+
+                virtual_now:
+                    fixture.virtual_now
+
+            }
 
         );
 
     }
-
 
 
 
     if (
 
-        fixture.transport?.status === 401
-
-        ||
-
-        fixture.transport?.status === 403
+        fixture.transport.mode === "offline"
 
     ) {
-
 
         return applyError(
 
             state,
 
-            ERROR.AUTH,
+            "offline",
 
-            meta
+            {
+
+                fixture_id:
+                    fixture.fixture_id,
+
+                virtual_now:
+                    fixture.virtual_now
+
+            }
 
         );
 
     }
-
-
 
 
 
     if (
 
-        fixture.transport?.status === 429
+        fixture.transport.status === 401 ||
+
+        fixture.transport.status === 403
 
     ) {
-
 
         return applyError(
 
             state,
 
-            ERROR.RATE_LIMIT,
+            "auth",
 
-            meta
+        {
+            fixtureId:
+                fixture.fixture_id,
+
+            virtualNow:
+                fixture.virtual_now
+        }
 
         );
 
     }
 
-
-
-
-
-    // ===============================
-    // Schema Error
-    // ===============================
 
 
     if (
 
-        !fixture.payload
+        fixture.transport.status === 429
 
     ) {
 
-
         return applyError(
 
             state,
 
-            ERROR.SCHEMA,
+            "rate_limit",
 
-            meta
+            {
 
-        );
+                fixture_id:
+                    fixture.fixture_id,
 
-    }
+                virtual_now:
+                    fixture.virtual_now,
 
+                retry_after_seconds:
+                    fixture.transport.headers?.["retry-after"] ?? null
 
-
-
-
-    try {
-
-
-        return applySuccessfulReading(
-
-            state,
-
-            fixture.payload,
-
-            meta
-
-        );
-
-
-    }
-
-    catch(error) {
-
-
-        console.error(
-
-            "[Adapter Fixture Error]",
-
-            error
-
-        );
-
-
-
-        return applyError(
-
-            state,
-
-            ERROR.SCHEMA,
-
-            meta
+            }
 
         );
 
     }
+
+
+
+    return applySuccessfulReading(
+
+        state,
+
+        fixture.payload,
+
+        {
+
+            fixture_id:
+                fixture.fixture_id,
+
+            virtual_now:
+                fixture.virtual_now
+
+        }
+
+    );
 
 }
 
 
 
-
-
 // =======================================================
-// Exports
+// Export
 // =======================================================
-
 
 export {
 
-    REQUIRED_READING_KEYS
+    NORMALIZED_KEYS,
+
+    ERROR_CODES
 
 };

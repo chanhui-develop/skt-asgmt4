@@ -6,55 +6,42 @@
 
 
 import {
-
     fetchWeather
-
 } from "./api.js";
 
 
 import {
-
     loadAppState,
-
     saveAppState
-
 } from "./storage.js";
 
 
 import {
-
-    createFixture
-
+    runFixture
 } from "./fixture.js";
 
 
 import {
-
     applySuccessfulReading,
-
     applyError,
-
-    runFixture
-
+    resetEvaluationState
 } from "./adapter.js";
 
 
 import {
-
-    renderDashboard
-
+    renderCurrent,
+    renderSource,
+    renderStatus,
+    renderHistory,
+    renderDailyChange,
+    renderLastSuccess
 } from "./dashboard.js";
 
 
 import {
-
     FIXTURE,
-
     ERROR
-
 } from "./constants.js";
-
-
 
 
 
@@ -62,25 +49,58 @@ import {
 // State
 // =======================================================
 
-
-let state =
-    loadAppState();
-
+let state = loadAppState();
 
 
 
 
 // =======================================================
-// Render
+// Dashboard Rendering
 // =======================================================
-
 
 function updateDashboard() {
 
 
-    renderDashboard(
+    renderCurrent(
 
-        state
+        state.currentReading
+
+    );
+
+
+    renderSource(
+
+        state.currentReading
+
+    );
+
+
+    renderStatus(
+
+        state.status,
+
+        state.lastRun
+
+    );
+
+
+    renderHistory(
+
+        state.history
+
+    );
+
+
+    renderDailyChange(
+
+        state.comparison
+
+    );
+
+
+    renderLastSuccess(
+
+        state.lastSuccess
 
     );
 
@@ -88,12 +108,9 @@ function updateDashboard() {
 
 
 
-
-
 // =======================================================
 // Real API Refresh
 // =======================================================
-
 
 async function refresh() {
 
@@ -104,7 +121,6 @@ async function refresh() {
         const reading =
 
             await fetchWeather();
-
 
 
 
@@ -140,7 +156,7 @@ async function refresh() {
 
         console.error(
 
-            "[Refresh Error]",
+            "[API Error]",
 
             error
 
@@ -149,18 +165,15 @@ async function refresh() {
 
 
         let errorCode =
+
             ERROR.SCHEMA;
 
 
 
-        if (
-
-            !navigator.onLine
-
-        ) {
-
+        if(!navigator.onLine) {
 
             errorCode =
+
                 ERROR.OFFLINE;
 
         }
@@ -198,40 +211,27 @@ async function refresh() {
 
 
 
-
-
 // =======================================================
 // Fixture Execute
 // =======================================================
-
 
 async function executeFixture(
 
     fixtureId
 
-) {
+){
 
 
     try {
 
 
-        const fixture =
-
-            await createFixture(
-
-                fixtureId
-
-            );
-
-
-
         state =
 
-            runFixture(
+            await runFixture(
 
                 state,
 
-                fixture
+                fixtureId
 
             );
 
@@ -252,7 +252,7 @@ async function executeFixture(
     }
 
 
-    catch(error) {
+    catch(error){
 
 
         console.error(
@@ -290,26 +290,54 @@ async function executeFixture(
 
     }
 
+}
+
+
+
+
+// =======================================================
+// Reset
+// =======================================================
+
+function reset(){
+
+
+    state =
+
+        resetEvaluationState();
+
+
+
+    saveAppState(
+
+        state
+
+    );
+
+
+
+    updateDashboard();
+
 
 }
 
 
 
 
-
-
 // =======================================================
-// Events
+// Event Binding
 // =======================================================
 
+function bindEvents(){
 
-function bindEvents() {
 
 
     document
 
         .getElementById(
+
             "refreshButton"
+
         )
 
         ?.addEventListener(
@@ -322,27 +350,7 @@ function bindEvents() {
 
 
 
-
-
-    document
-
-        .getElementById(
-            "retryButton"
-        )
-
-        ?.addEventListener(
-
-            "click",
-
-            refresh
-
-        );
-
-
-
-
-
-    const buttons = {
+    const fixtureButtons = {
 
 
         normalButton:
@@ -350,11 +358,9 @@ function bindEvents() {
             FIXTURE.NORMAL_D1_A,
 
 
-
         timeoutButton:
 
             FIXTURE.TIMEOUT,
-
 
 
         unauthorizedButton:
@@ -362,11 +368,9 @@ function bindEvents() {
             FIXTURE.AUTH401,
 
 
-
         rateLimitButton:
 
             FIXTURE.RATE429,
-
 
 
         offlineButton:
@@ -374,11 +378,9 @@ function bindEvents() {
             FIXTURE.OFFLINE,
 
 
-
         schemaButton:
 
             FIXTURE.SCHEMA_BREAK,
-
 
 
         recoverButton:
@@ -390,44 +392,44 @@ function bindEvents() {
 
 
 
+    Object.entries(
+
+        fixtureButtons
+
+    )
+
+    .forEach(
+
+        ([buttonId, fixtureId]) => {
 
 
-    Object.entries(buttons)
+            document
 
-        .forEach(
+                .getElementById(
 
-            ([elementId, fixtureId]) => {
+                    buttonId
 
+                )
 
+                ?.addEventListener(
 
-                document
+                    "click",
 
-                    .getElementById(
-                        elementId
+                    () => executeFixture(
+
+                        fixtureId
+
                     )
 
-                    ?.addEventListener(
-
-                        "click",
-
-                        () =>
-
-                            executeFixture(
-                                fixtureId
-                            )
-
-                    );
+                );
 
 
-            }
+        }
 
-        );
+    );
 
 
 }
-
-
-
 
 
 
@@ -435,8 +437,7 @@ function bindEvents() {
 // Init
 // =======================================================
 
-
-function init() {
+function init(){
 
 
     bindEvents();
@@ -445,8 +446,8 @@ function init() {
     updateDashboard();
 
 
-
 }
+
 
 
 

@@ -77,6 +77,8 @@ export async function runFixture(
         );
 
 
+    console.log("[LOADED FIXTURE]", fixture);
+    console.log("[PAYLOAD]", fixture.payload);    
     return adapterRunFixture(
         currentState,
         fixture
