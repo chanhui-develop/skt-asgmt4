@@ -99,52 +99,56 @@ export function nowKST() {
  * UTC 기준 X
  * Asia/Seoul 기준 O
  */
-export function getKSTDate(
-    date = new Date()
-) {
+// =======================================================
+// KST Date Key
+// YYYY-MM-DD
+// =======================================================
 
+export function getKSTDate(value = new Date()) {
 
-    const parts =
-        new Intl.DateTimeFormat(
-            "en-US",
-            {
+    const date =
 
-                timeZone:
-                    "Asia/Seoul",
+        value instanceof Date
 
-                year:
-                    "numeric",
+            ? value
 
-                month:
-                    "2-digit",
+            : new Date(value);
 
-                day:
-                    "2-digit"
+    if (Number.isNaN(date.getTime())) {
 
-            }
-        )
-        .formatToParts(date);
+        throw new Error("Invalid date");
 
+    }
 
+    const parts = new Intl.DateTimeFormat(
+
+        "en-US",
+
+        {
+
+            timeZone: "Asia/Seoul",
+
+            year: "numeric",
+
+            month: "2-digit",
+
+            day: "2-digit"
+
+        }
+
+    ).formatToParts(date);
 
     const result = {};
 
+    parts.forEach(part => {
 
-    parts.forEach(
-        part => {
+        if (part.type !== "literal") {
 
-            if (
-                part.type !== "literal"
-            ) {
-
-                result[part.type] =
-                    part.value;
-
-            }
+            result[part.type] = part.value;
 
         }
-    );
 
+    });
 
     return `${result.year}-${result.month}-${result.day}`;
 

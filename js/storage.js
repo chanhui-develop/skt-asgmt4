@@ -1,74 +1,59 @@
 // =======================================================
 // storage.js
 // SKT ALEPH Assignment 4
-// Local Storage Manager
+// Application State Storage
 // =======================================================
 
 
 import {
-
-    STORAGE,
-    PROJECT
-
+    STORAGE
 } from "./constants.js";
 
 
-
-
+import {
+    resetEvaluationState
+} from "./adapter.js";
 
 
 
 // =======================================================
-// Helpers
+// Internal
 // =======================================================
 
 
-function clone(
-    value
-){
+function clone(value) {
 
-
-    return JSON.parse(
-
-        JSON.stringify(value)
-
-    );
+    return structuredClone(value);
 
 }
 
 
 
 
-
-
-
-function load(
+function readJSON(
 
     key,
 
     fallback
 
-){
+) {
 
 
-    try{
+    try {
 
 
         const raw =
 
-            localStorage.getItem(
-                key
-            );
+            localStorage.getItem(key);
 
 
 
-        if(!raw){
+        if (!raw) {
 
 
             return clone(
                 fallback
             );
-
 
         }
 
@@ -79,14 +64,15 @@ function load(
         );
 
 
+
     }
 
-    catch(error){
+    catch(error) {
 
 
-        console.error(
+        console.warn(
 
-            "[Storage Load Error]",
+            `[Storage] Failed reading ${key}`,
 
             error
 
@@ -100,188 +86,115 @@ function load(
 
     }
 
-
 }
 
 
 
 
 
-
-
-function save(
+function writeJSON(
 
     key,
 
     value
 
-){
+) {
 
 
-    try{
+    localStorage.setItem(
 
+        key,
 
-        localStorage.setItem(
-
-            key,
-
-            JSON.stringify(value)
-
-        );
-
-
-    }
-
-    catch(error){
-
-
-        console.error(
-
-            "[Storage Save Error]",
-
-            error
-
-        );
-
-
-    }
-
-
-}
-
-
-
-
-
-
-
-
-
-// =======================================================
-// Default State
-// =======================================================
-
-
-export function createDefaultState(){
-
-
-    return {
-
-
-        schema_version:
-
-            "aleph-t04-state-v1",
-
-
-
-
-        daily_readings:[],
-
-
-
-
-        current_reading:null,
-
-
-
-
-        last_success:null,
-
-
-
-
-        status:{
-
-
-            freshness:
-
-                "fresh",
-
-
-
-            error_code:
-
-                "none"
-
-
-        },
-
-
-
-
-        last_delta:null,
-
-
-
-
-        last_comparison:{
-
-
-            state:
-
-                "insufficient",
-
-
-
-            direction:
-
-                null,
-
-
-
-            magnitude:
-
-                null,
-
-
-
-            unit:
-
-                null
-
-
-        },
-
-
-
-
-        last_run:null,
-
-
-
-
-        sequence:0
-
-
-    };
-
-
-}
-
-
-
-
-
-
-
-
-
-// =======================================================
-// App State
-// =======================================================
-
-
-export function loadAppState(){
-
-
-    return load(
-
-        STORAGE.APP_STATE,
-
-        createDefaultState()
+        JSON.stringify(value)
 
     );
 
+}
+
+
+
+
+
+// =======================================================
+// Schema Validation
+// =======================================================
+
+
+function isValidState(
+
+    state
+
+) {
+
+
+    if (!state) {
+
+        return false;
+
+    }
+
+
+
+    if (
+
+        state.schemaVersion
+        !==
+        "aleph-t04-state-v1"
+
+    ) {
+
+
+        return false;
+
+    }
+
+
+
+    if (
+
+        !Array.isArray(
+            state.history
+        )
+
+    ) {
+
+
+        return false;
+
+    }
+
+
+
+    if (
+
+        !("currentReading" in state)
+
+    ) {
+
+
+        return false;
+
+    }
+
+
+
+    if (
+
+        !state.status
+        ||
+
+        !("errorCode" in state.status)
+
+    ) {
+
+
+        return false;
+
+    }
+
+
+
+    return true;
 
 }
 
@@ -289,16 +202,91 @@ export function loadAppState(){
 
 
 
+// =======================================================
+// Load State
+// =======================================================
+
+
+export function loadAppState() {
+
+
+    const fallback =
+
+        resetEvaluationState();
+
+
+
+    const state =
+
+        readJSON(
+
+            STORAGE.APP_STATE,
+
+            fallback
+
+        );
+
+
+
+    if (
+
+        !isValidState(state)
+
+    ) {
+
+
+        console.warn(
+
+            "[Storage] Invalid state. Reset."
+
+        );
+
+
+
+        return fallback;
+
+    }
+
+
+
+    return state;
+
+}
+
+
+
+
+
+// =======================================================
+// Save State
+// =======================================================
 
 
 export function saveAppState(
 
     state
 
-){
+) {
 
 
-    save(
+    if (
+
+        !isValidState(state)
+
+    ) {
+
+
+        throw new Error(
+
+            "Invalid application state"
+
+        );
+
+    }
+
+
+
+    writeJSON(
 
         STORAGE.APP_STATE,
 
@@ -306,128 +294,7 @@ export function saveAppState(
 
     );
 
-
 }
-
-
-
-
-
-
-
-
-
-// =======================================================
-// Last Success
-// =======================================================
-
-
-export function getLastSuccess(){
-
-
-    return load(
-
-        STORAGE.LAST_SUCCESS,
-
-        null
-
-    );
-
-
-}
-
-
-
-
-
-
-
-export function saveLastSuccess(
-
-    reading
-
-){
-
-
-    save(
-
-        STORAGE.LAST_SUCCESS,
-
-        clone(reading)
-
-    );
-
-
-}
-
-
-
-
-
-
-
-
-
-// =======================================================
-// Settings
-// =======================================================
-
-
-export function loadSettings(){
-
-
-    return load(
-
-        STORAGE.SETTINGS,
-
-        {
-
-
-            timezone:
-
-                PROJECT.TIMEZONE,
-
-
-
-            autoRefresh:
-
-                false
-
-
-        }
-
-    );
-
-
-}
-
-
-
-
-
-
-
-export function saveSettings(
-
-    settings
-
-){
-
-
-    save(
-
-        STORAGE.SETTINGS,
-
-        settings
-
-    );
-
-
-}
-
-
-
-
 
 
 
@@ -438,7 +305,7 @@ export function saveSettings(
 // =======================================================
 
 
-export function clearStorage(){
+export function resetStorage() {
 
 
     localStorage.removeItem(
@@ -446,20 +313,5 @@ export function clearStorage(){
         STORAGE.APP_STATE
 
     );
-
-
-    localStorage.removeItem(
-
-        STORAGE.LAST_SUCCESS
-
-    );
-
-
-    localStorage.removeItem(
-
-        STORAGE.DAILY_HISTORY
-
-    );
-
 
 }

@@ -5,12 +5,36 @@
 // =======================================================
 
 
+import {
+    ERROR
+} from "./constants.js";
 
-const NORMALIZED_KEYS = Object.freeze([
+import {
+    deepClone,
+    getKSTDate,
+    calculateDelta,
+    getDeltaDirection
+} from "./utils.js";
+
+
+
+// =======================================================
+// Constants
+// =======================================================
+
+
+export const SCHEMA_VERSION =
+    "aleph-t04-state-v1";
+
+
+// 외부 normalized reading 검증용
+const REQUIRED_READING_KEYS = Object.freeze([
 
     "signal_id",
 
     "normalized_value",
+
+    "weather_description",
 
     "unit",
 
@@ -31,140 +55,96 @@ const NORMALIZED_KEYS = Object.freeze([
 
 
 
-
-const ERROR_CODES = Object.freeze([
-
-    "timeout",
-
-    "auth",
-
-    "rate_limit",
-
-    "offline",
-
-    "schema_error"
-
-]);
-
-
-
-
-
-
-
 // =======================================================
-// Utils
+// State Factory
 // =======================================================
 
 
-function clone(value){
+export function resetEvaluationState() {
 
-    return structuredClone(value);
+
+    return {
+
+        schemaVersion:
+            SCHEMA_VERSION,
+
+
+        history: [],
+
+
+        currentReading:
+            null,
+
+
+        lastSuccess:
+            null,
+
+
+        status: {
+
+            state:
+                "fresh",
+
+            errorCode:
+                ERROR.NONE
+
+        },
+
+
+        comparison: {
+
+            state:
+                "insufficient",
+
+            direction:
+                null,
+
+            magnitude:
+                null,
+
+            unit:
+                null
+
+        },
+
+
+        lastDelta:
+            null,
+
+
+        lastRun:
+            null,
+
+
+        sequence:
+            0
+
+    };
 
 }
 
 
 
-
-
-
 // =======================================================
-// KST Date
-// =======================================================
-
-
-export function kstDate(
-    iso
-){
-
-
-    const date =
-        new Date(iso);
-
-
-
-    const parts =
-
-        new Intl.DateTimeFormat(
-
-            "en",
-
-            {
-
-                timeZone:"Asia/Seoul",
-
-                year:"numeric",
-
-                month:"2-digit",
-
-                day:"2-digit"
-
-            }
-
-        ).formatToParts(date);
-
-
-
-
-
-    const result = {};
-
-
-
-    parts.forEach(
-
-        p=>{
-
-            if(
-                p.type !== "literal"
-            ){
-
-                result[p.type]=p.value;
-
-            }
-
-        }
-
-    );
-
-
-
-    return (
-
-        `${result.year}-${result.month}-${result.day}`
-
-    );
-
-}
-
-
-
-
-
-
-
-
-
-// =======================================================
-// Validate Reading
+// Validate External Reading
 // =======================================================
 
 
 export function validateNormalizedReading(
     reading
-){
+) {
 
 
-    for(
-        const key of NORMALIZED_KEYS
-    ){
+    for (const key of REQUIRED_READING_KEYS) {
 
-        if(
-            !(key in reading)
-        ){
+
+        if (!(key in reading)) {
+
 
             throw new Error(
-                `missing ${key}`
+
+                `Missing field: ${key}`
+
             );
 
         }
@@ -173,125 +153,115 @@ export function validateNormalizedReading(
 
 
 
+    if (
 
-    if(
-        typeof reading.normalized_value
-        !==
-        "number"
-    ){
+        typeof reading.normalized_value !== "number"
+
+        ||
+
+        Number.isNaN(
+            reading.normalized_value
+        )
+
+    ) {
+
 
         throw new Error(
-            "invalid value"
+
+            "Invalid normalized value"
+
         );
 
     }
 
 
 
+    if (
 
-    if(
-        reading.record_timezone
+        typeof reading.weather_description
         !==
-        "Asia/Seoul"
-    ){
+        "string"
+
+    ) {
+
 
         throw new Error(
-            "invalid timezone"
+
+            "Invalid weather description"
+
         );
 
     }
+
 
 
     return true;
 
 }
-
-
-
-
-
-
-
-
 // =======================================================
-// Default State
+// Normalize History Row
 // =======================================================
 
 
-export function resetEvaluationState(){
+function createHistoryRow(
+    reading
+) {
 
 
     return {
 
+        recordId:
 
-        schema_version:
-
-            "aleph-t04-state-v1",
-
+            `${reading.signal_id}-${reading.record_date}`,
 
 
+        signalId:
 
-        daily_readings:[],
-
-
-
-
-        current_reading:null,
+            reading.signal_id,
 
 
+        recordDate:
+
+            reading.record_date,
 
 
-        last_success:null,
+        temperature:
+
+            reading.normalized_value,
 
 
+        weatherDescription:
+
+            reading.weather_description,
 
 
-        status:{
+        unit:
 
-            freshness:"fresh",
-
-            error_code:"none"
-
-        },
+            reading.unit,
 
 
+        sourceName:
+
+            reading.source_name,
 
 
-        last_delta:null,
+        sourceUrl:
+
+            reading.source_url,
 
 
+        sourceTime:
+
+            reading.source_time,
 
 
-        last_comparison:{
+        fetchedAt:
 
-            state:"insufficient",
-
-            direction:null,
-
-            magnitude:null,
-
-            unit:null
-
-        },
-
-
-
-
-        last_run:null,
-
-
-
-
-        sequence:0
-
+            reading.fetched_at
 
     };
 
 }
-
-
-
-
 
 
 
@@ -303,56 +273,53 @@ export function resetEvaluationState(){
 
 
 function calculateComparison(
-
-    rows,
-
-    current
-
-){
+    history,
+    currentReading
+) {
 
 
-    const previous =
-
-        rows
+    const previous = history
 
         .filter(
 
-            r =>
+            row =>
 
-            r.signal_id === current.signal_id
-            &&
-            r.record_date < current.record_date
+                row.signalId === currentReading.signal_id
+
+                &&
+
+                row.recordDate < currentReading.record_date
 
         )
 
         .sort(
 
-            (a,b)=>
+            (a,b) =>
 
-            b.record_date.localeCompare(
-                a.record_date
-            )
+                b.recordDate.localeCompare(
+                    a.recordDate
+                )
 
         )[0];
 
 
 
-
-
-    if(!previous){
+    if (!previous) {
 
 
         return {
 
+            state:
+                "insufficient",
 
-            state:"insufficient",
+            direction:
+                null,
 
-            direction:null,
+            magnitude:
+                null,
 
-            magnitude:null,
-
-            unit:null
-
+            unit:
+                null
 
         };
 
@@ -360,45 +327,25 @@ function calculateComparison(
 
 
 
+    const delta = calculateDelta(
 
+        currentReading.normalized_value,
 
+        previous.temperature
 
-    const delta =
-
-        current.normalized_value
-        -
-        previous.normalized_value;
-
-
+    );
 
 
 
     return {
 
-
-        state:"comparable",
+        state:
+            "comparable",
 
 
         direction:
 
-            delta > 0
-
-            ?
-
-            "increase"
-
-            :
-
-            delta < 0
-
-            ?
-
-            "decrease"
-
-            :
-
-            "same",
-
+            getDeltaDirection(delta),
 
 
         magnitude:
@@ -406,20 +353,13 @@ function calculateComparison(
             Math.abs(delta),
 
 
-
         unit:
 
-            current.unit
-
+            currentReading.unit
 
     };
 
-
 }
-
-
-
-
 
 
 
@@ -436,9 +376,9 @@ export function applySuccessfulReading(
 
     reading,
 
-    meta={}
+    meta = {}
 
-){
+) {
 
 
     validateNormalizedReading(
@@ -448,153 +388,90 @@ export function applySuccessfulReading(
 
 
     const state =
-        clone(inputState);
+        deepClone(inputState);
 
 
 
+    const historyRow =
+        createHistoryRow(
+            reading
+        );
 
 
 
-    const index =
+    const existingIndex =
 
-        state.daily_readings.findIndex(
+        state.history.findIndex(
 
             row =>
 
-            row.signal_id
-            ===
-            reading.signal_id
-
-            &&
-
-            row.record_date
-            ===
-            reading.record_date
+                row.recordId ===
+                historyRow.recordId
 
         );
 
 
 
+    if (existingIndex >= 0) {
 
 
-
-    const row = {
-
-
-        record_id:
-
-            `${reading.signal_id}-${reading.record_date}`,
-
-
-
-        signal_id:
-
-            reading.signal_id,
-
-
-
-        record_date:
-
-            reading.record_date,
-
-
-
-        normalized_value:
-
-            reading.normalized_value,
-
-
-
-        unit:
-
-            reading.unit,
-
-
-
-        reading:
-
-            clone(reading)
-
-    };
-
-
-
-
-
-
-
-    if(index >=0){
-
-
-        state.daily_readings[index]=row;
+        state.history[existingIndex] =
+            historyRow;
 
 
     }
 
-    else{
+    else {
 
 
-        state.daily_readings.push(row);
+        state.history.push(
+            historyRow
+        );
 
 
     }
 
 
 
+    state.history.sort(
 
+        (a,b) =>
 
-
-    state.daily_readings.sort(
-
-        (a,b)=>
-
-        a.record_date.localeCompare(
-            b.record_date
-        )
+            a.recordDate.localeCompare(
+                b.recordDate
+            )
 
     );
 
 
 
+    state.currentReading =
+        deepClone(reading);
 
 
 
-
-    state.current_reading =
-        clone(reading);
-
+    state.lastSuccess =
+        deepClone(reading);
 
 
 
+    state.status = {
 
-    // ⭐ 마지막 정상값 저장
+        state:
+            "fresh",
 
-    state.last_success =
-        clone(reading);
-
-
-
-
-
-
-    state.status={
-
-        freshness:"fresh",
-
-        error_code:"none"
+        errorCode:
+            ERROR.NONE
 
     };
 
 
 
-
-
-
-    const comparison =
+    state.comparison =
 
         calculateComparison(
 
-            state.daily_readings,
+            state.history,
 
             reading
 
@@ -602,59 +479,53 @@ export function applySuccessfulReading(
 
 
 
+    state.lastDelta =
+
+        state.comparison.magnitude;
 
 
 
-    state.last_comparison =
-        comparison;
+    state.lastRun = {
+
+        fixtureId:
+
+            meta.fixtureId ?? null,
 
 
+        outcome:
 
-    state.last_delta =
-        comparison.magnitude;
-
-
+            "success",
 
 
+        errorCode:
+
+            ERROR.NONE,
 
 
-    state.last_run={
+        virtualNow:
 
-        fixture_id:
+            meta.virtualNow ??
 
-            meta.fixture_id ?? null,
-
-
-        outcome:"success",
+            reading.fetched_at,
 
 
-        error_code:"none",
+        retryAfterSeconds:
 
+            meta.retryAfterSeconds ??
 
-        virtual_now:
-
-            meta.virtual_now ?? reading.fetched_at
-
+            null
 
     };
 
 
 
-
-
-    state.sequence++;
-
+    state.sequence += 1;
 
 
 
     return state;
 
-
 }
-
-
-
-
 
 
 
@@ -671,113 +542,89 @@ export function applyError(
 
     errorCode,
 
-    meta={}
+    meta = {}
 
-){
+) {
 
 
-    if(
-        !ERROR_CODES.includes(
+    const allowedErrors = Object.values(
+        ERROR
+    );
+
+
+
+    if (
+
+        !allowedErrors.includes(
             errorCode
         )
-    ){
+
+    ) {
+
 
         throw new Error(
-            "unsupported error"
+
+            `Unsupported error: ${errorCode}`
+
         );
 
     }
 
 
 
-
-
     const state =
-        clone(inputState);
+        deepClone(inputState);
 
 
 
+    state.status = {
 
+        state:
+            "stale",
 
-
-
-    state.status={
-
-
-        freshness:"stale",
-
-
-        error_code:errorCode
-
+        errorCode
 
     };
 
 
 
+    state.lastRun = {
+
+        fixtureId:
+
+            meta.fixtureId ?? null,
 
 
+        outcome:
 
-    // ⭐ 기존 정상값 유지
-
-    state.current_reading =
-        state.current_reading;
+            "error",
 
 
-
-    state.last_success =
-        state.last_success;
+        errorCode,
 
 
+        virtualNow:
+
+            meta.virtualNow ?? null,
 
 
+        retryAfterSeconds:
 
-
-
-    state.last_run={
-
-
-        fixture_id:
-
-            meta.fixture_id ?? null,
-
-
-        outcome:"error",
-
-
-        error_code:errorCode,
-
-
-        virtual_now:
-
-            meta.virtual_now ?? null
-
+            meta.retryAfterSeconds ?? null
 
     };
 
 
 
-
-
-
-    state.sequence++;
-
+    state.sequence += 1;
 
 
 
     return state;
 
-
 }
-
-
-
-
-
-
-
-
 // =======================================================
-// Fixture Helper
+// Fixture Transition
 // =======================================================
 
 
@@ -787,20 +634,73 @@ export function runFixture(
 
     fixture
 
-){
+) {
 
 
-    if(
-        fixture.transport.mode
-        ===
+    if (!fixture) {
+
+
+        return applyError(
+
+            state,
+
+            ERROR.SCHEMA
+
+        );
+
+    }
+
+
+
+
+    const meta = {
+
+        fixtureId:
+
+            fixture.fixture_id ?? null,
+
+
+        virtualNow:
+
+            fixture.virtual_now ?? null,
+
+
+        retryAfterSeconds:
+
+            fixture.transport
+                ?.headers
+                ?.["retry-after"]
+
+            ??
+
+            null
+
+    };
+
+
+
+
+
+    // ===============================
+    // Transport Error
+    // ===============================
+
+
+    if (
+
+        fixture.transport?.mode ===
         "timeout"
-    ){
+
+    ) {
+
 
         return applyError(
 
             state,
 
-            "timeout"
+            ERROR.TIMEOUT,
+
+            meta
 
         );
 
@@ -809,17 +709,21 @@ export function runFixture(
 
 
 
-    if(
-        fixture.transport.mode
-        ===
+    if (
+
+        fixture.transport?.mode ===
         "offline"
-    ){
+
+    ) {
+
 
         return applyError(
 
             state,
 
-            "offline"
+            ERROR.OFFLINE,
+
+            meta
 
         );
 
@@ -828,40 +732,24 @@ export function runFixture(
 
 
 
-    if(
-        fixture.transport.status
-        ===
-        401
+    if (
+
+        fixture.transport?.status === 401
+
         ||
-        fixture.transport.status
-        ===
-        403
-    ){
+
+        fixture.transport?.status === 403
+
+    ) {
+
 
         return applyError(
 
             state,
 
-            "auth"
+            ERROR.AUTH,
 
-        );
-
-    }
-
-
-
-
-    if(
-        fixture.transport.status
-        ===
-        429
-    ){
-
-        return applyError(
-
-            state,
-
-            "rate_limit"
+            meta
 
         );
 
@@ -871,21 +759,111 @@ export function runFixture(
 
 
 
-    return applySuccessfulReading(
+    if (
 
-        state,
+        fixture.transport?.status === 429
 
-        fixture.payload,
+    ) {
 
-        {
 
-            fixture_id:
+        return applyError(
 
-                fixture.fixture_id
+            state,
 
-        }
+            ERROR.RATE_LIMIT,
 
-    );
+            meta
 
+        );
+
+    }
+
+
+
+
+
+    // ===============================
+    // Schema Error
+    // ===============================
+
+
+    if (
+
+        !fixture.payload
+
+    ) {
+
+
+        return applyError(
+
+            state,
+
+            ERROR.SCHEMA,
+
+            meta
+
+        );
+
+    }
+
+
+
+
+
+    try {
+
+
+        return applySuccessfulReading(
+
+            state,
+
+            fixture.payload,
+
+            meta
+
+        );
+
+
+    }
+
+    catch(error) {
+
+
+        console.error(
+
+            "[Adapter Fixture Error]",
+
+            error
+
+        );
+
+
+
+        return applyError(
+
+            state,
+
+            ERROR.SCHEMA,
+
+            meta
+
+        );
+
+    }
 
 }
+
+
+
+
+
+// =======================================================
+// Exports
+// =======================================================
+
+
+export {
+
+    REQUIRED_READING_KEYS
+
+};

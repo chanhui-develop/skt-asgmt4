@@ -1,387 +1,184 @@
 // =======================================================
 // api.js
 // SKT ALEPH Assignment 4
-// Open-Meteo API Adapter
+// Open-Meteo API
 // =======================================================
 
-
 import {
-
-    API
-
+    API,
+    PROJECT,
+    WEATHER
 } from "./constants.js";
 
-
-
 import {
-
-    nowISO
-
-} from "./mockClock.js";
-
-
-
-
+    getKSTDate,
+    formatDateTime
+} from "./utils.js";
 
 // =======================================================
-// Weather Description
+// Build API URL
 // =======================================================
 
+function buildURL() {
 
-function getWeatherDescription(
-    code
-){
+    const params = new URLSearchParams({
 
-    const map = {
+        latitude: API.LATITUDE,
 
-        0:"Clear Sky",
+        longitude: API.LONGITUDE,
 
-        1:"Mainly Clear",
+        current: API.CURRENT_FIELDS.join(","),
 
-        2:"Partly Cloudy",
+        timezone: API.TIMEZONE
 
-        3:"Overcast",
+    });
 
-        45:"Fog",
+    return `${API.BASE_URL}?${params.toString()}`;
 
-        48:"Fog",
+}
 
-        51:"Light Drizzle",
+// =======================================================
+// Validate API Response
+// =======================================================
 
-        53:"Drizzle",
+function validateResponse(json) {
 
-        55:"Heavy Drizzle",
+    if (!json) {
 
-        61:"Rain",
+        throw new Error("Empty response");
 
-        63:"Rain",
+    }
 
-        65:"Heavy Rain",
+    if (!json.current) {
 
-        71:"Snow",
+        throw new Error("Missing current field");
 
-        73:"Snow",
+    }
 
-        75:"Heavy Snow",
+    if (typeof json.current.temperature_2m !== "number") {
 
-        80:"Rain Shower",
+        throw new Error("temperature_2m missing");
 
-        81:"Rain Shower",
+    }
 
-        82:"Heavy Shower",
+    if (typeof json.current.weather_code !== "number") {
 
-        95:"Thunderstorm",
+        throw new Error("weather_code missing");
 
-        96:"Thunderstorm",
+    }
 
-        99:"Thunderstorm"
+}
+
+// =======================================================
+// Normalize Response
+// =======================================================
+
+function normalize(json) {
+
+    const fetchedAt = new Date().toISOString();
+
+    return {
+
+        signal_id: "seoul-temperature",
+
+        normalized_value: json.current.temperature_2m,
+
+        unit: API.UNIT,
+
+        source_name: API.SOURCE_NAME,
+
+        source_url: API.SOURCE_URL,
+
+        source_time: json.current.time,
+
+        fetched_at: fetchedAt,
+
+        record_timezone: PROJECT.TIMEZONE,
+
+        record_date: getKSTDate(fetchedAt),
+
+        weather_code: json.current.weather_code,
+
+        weather_description:
+
+            WEATHER[json.current.weather_code] ||
+
+            "Unknown"
 
     };
 
-
-    return map[code] ?? "Unknown";
-
 }
-
-
-
-
-
-
-
-// =======================================================
-// URL Builder
-// =======================================================
-
-
-function buildURL(){
-
-
-    const params = new URLSearchParams();
-
-
-    params.append(
-        "latitude",
-        API.LATITUDE
-    );
-
-
-    params.append(
-        "longitude",
-        API.LONGITUDE
-    );
-
-
-    params.append(
-
-        "current",
-
-        [
-
-            "temperature_2m",
-
-            "apparent_temperature",
-
-            "weather_code",
-
-            "wind_speed_10m"
-
-        ].join(",")
-
-    );
-
-
-
-    params.append(
-
-        "timezone",
-
-        API.TIMEZONE
-
-    );
-
-
-
-
-    return (
-
-        `${API.BASE_URL}?${params.toString()}`
-
-    );
-
-
-}
-
-
-
-
-
-
-
-
-// =======================================================
-// Validate Response
-// =======================================================
-
-
-function validateResponse(
-    json
-){
-
-
-    if(
-        !json.current
-    ){
-
-        throw new Error(
-            "schema_error"
-        );
-
-    }
-
-
-
-
-    if(
-        typeof json.current.temperature_2m
-        !==
-        "number"
-    ){
-
-        throw new Error(
-            "schema_error"
-        );
-
-    }
-
-
-    return true;
-
-}
-
-
-
-
-
-
-
-
 
 // =======================================================
 // Fetch Weather
 // =======================================================
 
+export async function fetchWeather() {
 
-export async function fetchWeather(){
+    const response = await fetch(buildURL());
 
+    if (!response.ok) {
 
-    const response =
-
-        await fetch(
-
-            buildURL()
-
-        );
-
-
-
-
-
-    if(
-        !response.ok
-    ){
-
-        throw new Error(
-
-            `HTTP_${response.status}`
-
-        );
+        throw new Error(`HTTP ${response.status}`);
 
     }
 
+    const json = await response.json();
 
+    validateResponse(json);
 
+    return normalize(json);
 
+}
 
-    const json =
+// =======================================================
+// Display Model
+// dashboard 전용
+// =======================================================
 
-        await response.json();
+export function createDisplayData(reading) {
 
+    if (!reading) {
 
+        return null;
 
-
-
-    validateResponse(
-        json
-    );
-
-
-
-
-
-    const current =
-
-        json.current;
-
-
-
-
-
-
-    const fetchedAt =
-
-        nowISO();
-
-
-
-
-
+    }
 
     return {
 
+        temperature: reading.normalized_value,
 
-        // adapter contract
+        weatherDescription: reading.weather_description,
 
-        signal_id:
+        weatherCode: reading.weather_code,
 
-            "seoul_temperature",
+        source: reading.source_name,
 
+        sourceTime: formatDateTime(
 
+            reading.source_time
 
+        ),
 
-        normalized_value:
+        fetchTime: formatDateTime(
 
-            current.temperature_2m,
+            reading.fetched_at
 
+        ),
 
+        timezone: reading.record_timezone,
 
+        normalizedValue:
+
+            reading.normalized_value,
 
         unit:
 
-            API.UNIT ?? "°C",
+            reading.unit,
 
+        date:
 
-
-
-        source_name:
-
-            API.SOURCE_NAME,
-
-
-
-
-        source_url:
-
-            API.SOURCE_URL,
-
-
-
-
-        source_time:
-
-            current.time,
-
-
-
-
-        fetched_at:
-
-            fetchedAt,
-
-
-
-
-        record_timezone:
-
-            API.TIMEZONE,
-
-
-
-
-        record_date:
-
-            null,
-
-
-
-
-
-
-        // display helper data
-
-        temperature:
-
-            current.temperature_2m,
-
-
-
-        apparentTemperature:
-
-            current.apparent_temperature,
-
-
-
-        windSpeed:
-
-            current.wind_speed_10m,
-
-
-
-        weatherCode:
-
-            current.weather_code,
-
-
-
-        weatherDescription:
-
-            getWeatherDescription(
-
-                current.weather_code
-
-            )
-
-
+            reading.record_date
 
     };
 

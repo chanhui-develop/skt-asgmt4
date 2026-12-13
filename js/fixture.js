@@ -6,205 +6,110 @@
 
 
 import {
-
+    FIXTURE,
     FIXTURE_FILE
-
 } from "./constants.js";
 
-
-
-
+import {
+    runFixture as adapterRunFixture
+} from "./adapter.js";
 
 
 
 // =======================================================
-// Load JSON
+// Load Fixture JSON
 // =======================================================
 
 
-async function loadJSON(
-
-    path
-
-){
+export async function loadFixture(
+    fixtureId
+) {
 
 
-    const response =
-
-        await fetch(path);
-
+    const path =
+        FIXTURE_FILE[fixtureId];
 
 
-    if(!response.ok){
-
+    if (!path) {
 
         throw new Error(
-
-            `Fixture load failed: ${path}`
-
+            `Unknown fixture: ${fixtureId}`
         );
-
 
     }
 
+
+    const response =
+        await fetch(path);
+
+
+    if (!response.ok) {
+
+        throw new Error(
+            `Fixture load failed: ${response.status}`
+        );
+
+    }
 
 
     return await response.json();
 
-
 }
 
 
 
 
 
+// =======================================================
+// Run Fixture
+// =======================================================
 
 
+export async function runFixture(
+    currentState,
+    fixtureId
+) {
+
+
+    const fixture =
+        await loadFixture(
+            fixtureId
+        );
+
+
+    return adapterRunFixture(
+        currentState,
+        fixture
+    );
+
+}
 
 // =======================================================
 // Create Fixture
+// app.js compatibility helper
 // =======================================================
 
 
 export async function createFixture(
-
     fixtureId
+) {
 
-){
-
-
-    const file =
-
-        FIXTURE_FILE[fixtureId];
-
-
-
-    if(!file){
-
-
-        throw new Error(
-
-            `Unknown fixture: ${fixtureId}`
-
-        );
-
-
-    }
-
-
-
-    const fixture =
-
-        await loadJSON(
-            file
-        );
-
-
-
-    return normalizeFixture(
-
-        fixture,
-
+    return await loadFixture(
         fixtureId
-
     );
 
-
 }
 
 
 
 
-
-
-
-
 // =======================================================
-// Normalize
+// Export IDs
 // =======================================================
 
 
-function normalizeFixture(
+export {
 
-    data,
+    FIXTURE
 
-    fixtureId
-
-){
-
-
-    return {
-
-
-        fixture_id:
-
-            fixtureId,
-
-
-
-        virtual_now:
-
-            data.virtual_now || null,
-
-
-
-        transport:
-
-            {
-
-
-                mode:
-
-                    data.transport?.mode || "normal",
-
-
-
-                status:
-
-                    data.transport?.status ?? 200,
-
-
-
-                headers:
-
-                    data.transport?.headers || {}
-
-
-
-            },
-
-
-
-        payload:
-
-            data.payload || null
-
-
-    };
-
-
-}
-
-
-
-
-
-
-
-
-// =======================================================
-// Local Testing Helper
-// =======================================================
-
-
-export function listFixtureIds(){
-
-
-    return Object.keys(
-
-        FIXTURE_FILE
-
-    );
-
-
-}
+};

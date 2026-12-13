@@ -15,36 +15,10 @@ import {
 import {
 
     loadAppState,
-    saveAppState,
-    saveLastSuccess
+
+    saveAppState
 
 } from "./storage.js";
-
-
-import {
-
-    runFixture
-
-} from "./fixture.js";
-
-
-import {
-
-    applySuccessfulReading,
-    applyError
-
-} from "./adapter.js";
-
-
-import {
-
-    renderWeather,
-    renderStatus,
-    renderHistory,
-    renderDailyChange,
-    renderLastSuccess
-
-} from "./dashboard.js";
 
 
 import {
@@ -54,14 +28,31 @@ import {
 } from "./fixture.js";
 
 
+import {
+
+    applySuccessfulReading,
+
+    applyError,
+
+    runFixture
+
+} from "./adapter.js";
+
+
+import {
+
+    renderDashboard
+
+} from "./dashboard.js";
+
 
 import {
 
     FIXTURE,
+
     ERROR
 
 } from "./constants.js";
-
 
 
 
@@ -72,110 +63,8 @@ import {
 // =======================================================
 
 
-let state = loadAppState();
-
-
-
-
-
-
-
-// =======================================================
-// Weather → Adapter Normalize
-// =======================================================
-
-
-function normalizeWeather(
-
-    data
-
-){
-
-
-    return {
-
-
-        signal_id:
-
-            "seoul_temperature",
-
-
-
-        normalized_value:
-
-            Number(data.temperature),
-
-
-
-        unit:
-
-            "°C",
-
-
-
-        source_name:
-
-            data.source,
-
-
-
-        source_url:
-
-            "https://open-meteo.com/",
-
-
-
-        source_time:
-
-            data.sourceTime,
-
-
-
-        fetched_at:
-
-            new Date().toISOString(),
-
-
-
-        record_timezone:
-
-            "Asia/Seoul",
-
-
-
-        record_date:
-
-            new Intl.DateTimeFormat(
-
-                "en",
-
-                {
-
-                    timeZone:"Asia/Seoul",
-
-                    year:"numeric",
-
-                    month:"2-digit",
-
-                    day:"2-digit"
-
-                }
-
-            )
-
-            .format(
-                new Date()
-            )
-
-            .replaceAll("/","-")
-
-
-    };
-
-
-}
-
-
+let state =
+    loadAppState();
 
 
 
@@ -186,115 +75,16 @@ function normalizeWeather(
 // =======================================================
 
 
-function updateDashboard(){
+function updateDashboard() {
 
 
-    const reading =
+    renderDashboard(
 
-        state.current_reading;
-
-
-
-    if(reading){
-
-
-        renderWeather({
-
-
-            temperature:
-
-                reading.normalized_value,
-
-
-
-            weatherDescription:
-
-                "Weather",
-
-
-
-            source:
-
-                reading.source_name,
-
-
-
-            sourceTime:
-
-                reading.source_time,
-
-
-
-            fetchTime:
-
-                reading.fetched_at,
-
-
-
-            timezone:
-
-                reading.record_timezone
-
-
-        });
-
-
-    }
-
-
-
-    renderStatus(
-
-        state.status.freshness,
-
-        state.status.error_code,
-
-        state.last_run?.outcome || "ready"
+        state
 
     );
-
-
-
-    renderHistory(
-
-        state.daily_readings.map(item=>({
-
-
-            date:
-
-                item.record_date,
-
-
-
-            temperature:
-
-                item.normalized_value
-
-
-        }))
-
-    );
-
-
-
-    renderDailyChange(
-
-        state.last_delta
-
-    );
-
-
-
-    renderLastSuccess(
-
-        state.last_success
-
-    );
-
 
 }
-
-
 
 
 
@@ -305,35 +95,16 @@ function updateDashboard(){
 // =======================================================
 
 
-async function refresh(){
+async function refresh() {
 
 
-    renderStatus(
-
-        "loading",
-
-        "none",
-
-        "Fetching..."
-
-    );
-
-
-
-    try{
-
-
-        const weather =
-
-            await fetchWeather();
-
+    try {
 
 
         const reading =
 
-            normalizeWeather(
-                weather
-            );
+            await fetchWeather();
+
 
 
 
@@ -349,29 +120,50 @@ async function refresh(){
 
 
 
-        state.last_success = reading;
-
-
-
         saveAppState(
+
             state
+
         );
 
-
-        saveLastSuccess(
-            reading
-        );
 
 
         updateDashboard();
 
 
+
     }
 
-    catch(error){
+
+    catch(error) {
 
 
-        console.error(error);
+        console.error(
+
+            "[Refresh Error]",
+
+            error
+
+        );
+
+
+
+        let errorCode =
+            ERROR.SCHEMA;
+
+
+
+        if (
+
+            !navigator.onLine
+
+        ) {
+
+
+            errorCode =
+                ERROR.OFFLINE;
+
+        }
 
 
 
@@ -381,14 +173,18 @@ async function refresh(){
 
                 state,
 
-                ERROR.SCHEMA
+                errorCode
 
             );
 
 
+
         saveAppState(
+
             state
+
         );
+
 
 
         updateDashboard();
@@ -404,26 +200,28 @@ async function refresh(){
 
 
 
-
-
 // =======================================================
-// Fixture Runner
+// Fixture Execute
 // =======================================================
 
 
 async function executeFixture(
 
-    id
+    fixtureId
 
-){
+) {
 
 
-    try{
+    try {
 
 
         const fixture =
 
-            await createFixture(id);
+            await createFixture(
+
+                fixtureId
+
+            );
 
 
 
@@ -440,36 +238,54 @@ async function executeFixture(
 
 
         saveAppState(
+
             state
+
         );
-
-
-
-        if(
-
-            state.current_reading
-
-        ){
-
-            saveLastSuccess(
-
-                state.current_reading
-
-            );
-
-        }
 
 
 
         updateDashboard();
 
 
+
     }
 
-    catch(error){
+
+    catch(error) {
 
 
-        console.error(error);
+        console.error(
+
+            "[Fixture Error]",
+
+            error
+
+        );
+
+
+
+        state =
+
+            applyError(
+
+                state,
+
+                ERROR.SCHEMA
+
+            );
+
+
+
+        saveAppState(
+
+            state
+
+        );
+
+
+
+        updateDashboard();
 
 
     }
@@ -482,20 +298,36 @@ async function executeFixture(
 
 
 
-
-
 // =======================================================
-// Event Binding
+// Events
 // =======================================================
 
 
-function bindEvents(){
+function bindEvents() {
 
 
     document
 
         .getElementById(
             "refreshButton"
+        )
+
+        ?.addEventListener(
+
+            "click",
+
+            refresh
+
+        );
+
+
+
+
+
+    document
+
+        .getElementById(
+            "retryButton"
         )
 
         ?.addEventListener(
@@ -518,9 +350,11 @@ function bindEvents(){
             FIXTURE.NORMAL_D1_A,
 
 
+
         timeoutButton:
 
             FIXTURE.TIMEOUT,
+
 
 
         unauthorizedButton:
@@ -528,9 +362,11 @@ function bindEvents(){
             FIXTURE.AUTH401,
 
 
+
         rateLimitButton:
 
             FIXTURE.RATE429,
+
 
 
         offlineButton:
@@ -538,9 +374,11 @@ function bindEvents(){
             FIXTURE.OFFLINE,
 
 
+
         schemaButton:
 
             FIXTURE.SCHEMA_BREAK,
+
 
 
         recoverButton:
@@ -552,29 +390,41 @@ function bindEvents(){
 
 
 
+
+
     Object.entries(buttons)
 
-    .forEach(([element,id])=>{
+        .forEach(
+
+            ([elementId, fixtureId]) => {
 
 
-        document
 
-        .getElementById(element)
+                document
 
-        ?.addEventListener(
+                    .getElementById(
+                        elementId
+                    )
 
-            "click",
+                    ?.addEventListener(
 
-            ()=>executeFixture(id)
+                        "click",
+
+                        () =>
+
+                            executeFixture(
+                                fixtureId
+                            )
+
+                    );
+
+
+            }
 
         );
 
 
-    });
-
-
 }
-
 
 
 
@@ -586,13 +436,14 @@ function bindEvents(){
 // =======================================================
 
 
-function init(){
+function init() {
+
+
+    bindEvents();
 
 
     updateDashboard();
 
-
-    bindEvents();
 
 
 }
