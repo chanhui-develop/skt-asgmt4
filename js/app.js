@@ -57,6 +57,41 @@ let state = loadAppState();
 
 let searchKeyword = "";
 
+// =======================================================
+// History Search
+// =======================================================
+
+function getFilteredHistory(historyList, keyword) {
+    if (!Array.isArray(historyList)) {
+        return [];
+    }
+
+    const normalizedKeyword = String(keyword ?? "").trim().toLowerCase();
+    if (!normalizedKeyword) {
+        return historyList;
+    }
+
+    return historyList.filter(row => {
+        if (!row || typeof row !== "object") {
+            return false;
+        }
+
+        const dateStr = String(row.recordDate ?? "").toLowerCase();
+        const valueStr =
+            row.normalizedValue !== undefined && row.normalizedValue !== null
+                ? String(row.normalizedValue).toLowerCase()
+                : "";
+
+        return dateStr.includes(normalizedKeyword) || valueStr.includes(normalizedKeyword);
+    });
+}
+
+function syncSearchInput() {
+    const input = document.getElementById("historySearch");
+    if (input && input.value !== searchKeyword) {
+        input.value = searchKeyword;
+    }
+}
 
 // =======================================================
 // Dashboard Rendering
@@ -88,27 +123,15 @@ function updateDashboard() {
     );
 
 
-    const filteredHistory = state.history.filter(row => {
+    syncSearchInput();
 
-        if (!searchKeyword) {
+    const allHistory = Array.isArray(state.history) ? state.history : [];
+    const filteredHistory = getFilteredHistory(allHistory, searchKeyword);
 
-            return true;
-
-        }
-
-        const keyword = searchKeyword.toLowerCase();
-
-        return (
-
-            row.recordDate.toLowerCase().includes(keyword) ||
-
-            String(row.normalizedValue).includes(keyword)
-
-        );
-
+    renderHistory(filteredHistory, {
+        totalCount: allHistory.length,
+        hasQuery: Boolean(searchKeyword)
     });
-
-renderHistory(filteredHistory);
 
 
     renderDailyChange(

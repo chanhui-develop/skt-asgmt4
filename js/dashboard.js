@@ -325,79 +325,57 @@ export function renderStatus(status, lastRun) {
 // History
 // =======================================================
 
-export function renderHistory(history = []) {
-
-
-    const tbody =
-        $("historyTable");
-
+export function renderHistory(history = [], meta = {}) {
+    const tbody = $("historyTable");
 
     if (!tbody) return;
 
-
-
     tbody.innerHTML = "";
 
+    const safeHistory = Array.isArray(history) ? history : [];
+    const totalCount =
+        typeof meta.totalCount === "number" ? meta.totalCount : safeHistory.length;
 
-
-    if (!history.length) {
+    if (!safeHistory.length) {
+        const emptyMessage =
+            totalCount === 0 ? "No history" : "검색 결과가 없습니다.";
 
         tbody.innerHTML = `
-
             <tr>
-
                 <td colspan="2">
-
-                    검색 결과가 없습니다.
-
+                    ${emptyMessage}
                 </td>
-
             </tr>
-
         `;
 
         return;
-
     }
 
+    safeHistory.forEach(row => {
+        if (!row) return;
 
+        const tr = document.createElement("tr");
 
-    history.forEach(row => {
-
-
-        const tr =
-            document.createElement("tr");
-
-
+        const recordDate = row.recordDate ?? DISPLAY.EMPTY;
+        const normalizedValue =
+            row.normalizedValue !== undefined && row.normalizedValue !== null
+                ? row.normalizedValue
+                : DISPLAY.EMPTY;
+        const unit = row.unit ?? "";
 
         tr.innerHTML = `
-
             <td>
-
-                ${row.recordDate}
-
+                ${recordDate}
             </td>
-
-
             <td>
-
-                ${row.normalizedValue}
-
-                ${row.unit}
-
+                ${normalizedValue}
+                ${unit}
             </td>
-
         `;
 
-
-
         tbody.appendChild(tr);
-
-
     });
-
 }
-
 
 
 // =======================================================

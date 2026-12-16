@@ -122,21 +122,21 @@ Commit ID
 
 저장소 버전
 
--
+-main(Baseline)
 
 Commit ID
 
--git 
+-fc8a18c3f20e823f70b4b11f6aeaf0fb66b3c849
 
 ---
 
 ## 구현한 내용
 
--
+-  빈 상태 메시지 기능 개선
 
--
+- Refresh 후 검색 상태 개선
 
--
+- 예외 처리 추가
 
 ---
 
@@ -144,16 +144,16 @@ Commit ID
 
 | 검사 | 결과 |
 |------|------|
-| TC-01 | |
-| TC-02 | |
-| TC-03 | |
-| TC-04 | |
-| TC-05 | |
-| TC-06 | |
-| TC-07 | |
-| TC-08 | |
-| TC-09 | |
-| TC-10 | |
+| TC-01 |PASS|
+| TC-02 |PASS|
+| TC-03 |PASS|
+| TC-04 |PASS|
+| TC-05 |PASS|
+| TC-06 |PASS|
+| TC-07 |PASS|
+| TC-08 |PASS|
+| TC-09 |PASS|
+| TC-10 |PASS|
 
 ---
 
@@ -161,11 +161,11 @@ Commit ID
 
 작업 시간
 
--
+-19분
 
 요청(프롬프트) 수
 
--
+- 3/15회
 
 ---
 
@@ -173,12 +173,12 @@ Commit ID
 
 날짜
 
--
+-26-12-16
 
 시각
 
--
+-21:04
 
 Commit ID
 
--
+- 
