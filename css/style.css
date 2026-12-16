@@ -512,7 +512,41 @@ button:hover {
 
 
 
+/* ===========================
+   History Search
+=========================== */
 
+.historySearch {
+
+    margin-bottom: 16px;
+
+}
+
+#historySearch {
+
+    width: 100%;
+
+    padding: 12px 14px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 10px;
+
+    font-size: 0.95rem;
+
+    outline: none;
+
+    transition: .2s;
+
+}
+
+#historySearch:focus {
+
+    border-color: #2563eb;
+
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+
+}
 
 
 /* ===========================

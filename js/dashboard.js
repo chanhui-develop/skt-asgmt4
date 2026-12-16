@@ -342,21 +342,19 @@ export function renderHistory(history = []) {
 
     if (!history.length) {
 
-
         tbody.innerHTML = `
 
             <tr>
 
                 <td colspan="2">
 
-                    No history
+                    검색 결과가 없습니다.
 
                 </td>
 
             </tr>
 
         `;
-
 
         return;
 

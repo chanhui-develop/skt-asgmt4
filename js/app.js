@@ -51,7 +51,11 @@ import {
 
 let state = loadAppState();
 
+// =======================================================
+// History Search
+// =======================================================
 
+let searchKeyword = "";
 
 
 // =======================================================
@@ -84,11 +88,27 @@ function updateDashboard() {
     );
 
 
-    renderHistory(
+    const filteredHistory = state.history.filter(row => {
 
-        state.history
+        if (!searchKeyword) {
 
-    );
+            return true;
+
+        }
+
+        const keyword = searchKeyword.toLowerCase();
+
+        return (
+
+            row.recordDate.toLowerCase().includes(keyword) ||
+
+            String(row.normalizedValue).includes(keyword)
+
+        );
+
+    });
+
+renderHistory(filteredHistory);
 
 
     renderDailyChange(
@@ -427,6 +447,16 @@ function bindEvents(){
         }
 
     );
+
+    document
+        .getElementById("historySearch")
+        ?.addEventListener("input", event => {
+
+            searchKeyword = event.target.value.trim();
+
+            updateDashboard();
+
+        });
 
 
 }
