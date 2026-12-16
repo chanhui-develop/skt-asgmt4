@@ -122,7 +122,7 @@ Commit ID
 
 저장소 버전
 
--main(Baseline)
+-main(AI A 종료 버전)
 
 Commit ID
 
@@ -181,4 +181,4 @@ Commit ID
 
 Commit ID
 
-- 
+- f2c67319dfde56d3e75b2478c4eb1031a510220f
